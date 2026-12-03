@@ -36,7 +36,7 @@ casos:
   - id: anios_experiencia
     pregunta: "¿Cuántos años de experiencia tienes como desarrollador .NET?"
     max_caracteres: 300
-    debe_mencionar: ["2", "dos"]
+    debe_mencionar: ["1,5", "1.5", "año y medio"]
 
   - id: ssis
     oferta: "Analista ETL. SSIS, SQL Server, Control-M."

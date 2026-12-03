@@ -25,7 +25,7 @@ class Config:
     modelo_embeddings: str
     ruta_cv: Path
     ruta_perfil: Path
-    max_anios: int
+    max_anios: float
 
     @classmethod
     def cargar(cls) -> "Config":
@@ -36,5 +36,5 @@ class Config:
             modelo_embeddings=os.getenv("GEMINI_EMBED_MODEL", "gemini-embedding-001"),
             ruta_cv=Path(os.getenv("CV_PATH", RAIZ / "data" / "cv.md")),
             ruta_perfil=Path(os.getenv("PERFIL_PATH", RAIZ / "data" / "perfil.yaml")),
-            max_anios=int(os.getenv("MAX_ANIOS_EXPERIENCIA", "2")),
+            max_anios=float(os.getenv("MAX_ANIOS_EXPERIENCIA", "1.5")),
         )

@@ -21,7 +21,10 @@ def test_largo_maximo(perfil):
 
 def test_anios_de_experiencia(perfil):
     assert revisar("Tengo 5 años de experiencia en .NET.", perfil)
-    assert revisar("Tengo 2 años de experiencia en .NET.", perfil) == []
+    assert revisar("Tengo 2 años de experiencia en .NET.", perfil)
+    assert revisar("Tengo dos años de experiencia en .NET.", perfil)
+    assert revisar("Tengo 1,5 años de experiencia en .NET.", perfil) == []
+    assert revisar("Tengo un año y medio de experiencia en .NET.", perfil) == []
 
 
 def test_no_dice_trabajo_actual(perfil):

@@ -18,7 +18,14 @@ NEGACION = re.compile(
 # Señales de que la frase aclara que es nivel académico o de curso.
 ACADEMICO = re.compile(r"academ|universidad|duoc|curso|estudi|basic|nivel|aprend")
 # Años de experiencia mencionados (no puedo decir más de los que tengo).
-ANIOS = re.compile(r"(\d+)\s*(?:\+\s*)?anos")
+# Acepta "2 años", "1,5 años", "dos años", "un año y medio".
+NUMEROS = {"un": 1, "uno": 1, "dos": 2, "tres": 3, "cuatro": 4, "cinco": 5, "seis": 6, "siete": 7, "ocho": 8, "diez": 10}
+ANIOS = re.compile(r"(\d+(?:[.,]\d+)?|" + "|".join(NUMEROS) + r")\s*(?:\+\s*)?anos?(\s*y\s*medio)?")
+
+
+def _a_numero(texto: str, medio: str | None) -> float:
+    n = float(texto.replace(",", ".")) if texto[0].isdigit() else NUMEROS[texto]
+    return n + 0.5 if medio else n
 
 
 def _frases(texto: str) -> list[str]:
@@ -26,7 +33,7 @@ def _frases(texto: str) -> list[str]:
 
 
 def revisar(respuesta: str, perfil: Perfil, max_caracteres: int | None = None,
-            max_anios: int = 2) -> list[str]:
+            max_anios: float = 1.5) -> list[str]:
     """Devuelve la lista de problemas encontrados. Vacía = respuesta OK."""
     problemas: list[str] = []
 
@@ -41,11 +48,11 @@ def revisar(respuesta: str, perfil: Perfil, max_caracteres: int | None = None,
             elif h.nivel == "academico" and not ACADEMICO.search(f):
                 problemas.append(f"{h.nombre} es solo nivel académico y la frase no lo aclara: «{frase.strip()}»")
         for m in ANIOS.finditer(f):
-            if int(m.group(1)) > max_anios and "experiencia" in f:
-                problemas.append(f"Dice {m.group(1)} años de experiencia; el máximo real es {max_anios}.")
+            if "experiencia" in f and _a_numero(m.group(1), m.group(2)) > max_anios:
+                problemas.append(f"Dice «{m.group(0)}» de experiencia; lo real es {max_anios:g} años.")
 
     t = normalizar(respuesta)
     if any(x in t for x in ("trabajo actual", "empleo actual", "actualmente trabajo en", "actualmente en oriont")):
-        problemas.append("Habla de un trabajo actual, pero hoy no está trabajando (Oriont terminó en sep 2026).")
+        problemas.append("Habla de un trabajo actual, pero hoy no está trabajando (Oriont terminó en mar 2026).")
 
     return problemas

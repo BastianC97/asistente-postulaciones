@@ -3,9 +3,9 @@ Analista Programador | Desarrollador .NET / Python | QA
 Santiago, Chile · github.com/BastianC97 · linkedin.com/in/bastiancaceresgonzalez
 
 ## Resumen
-Analista Programador titulado con 2 años de experiencia en equipos Scrum del sector asegurador. He desarrollado y mantenido plataformas web en C#/.NET con SQL Server, construido automatizaciones en Python con Playwright y Selenium, y probado cada cambio antes de su paso a producción: pruebas funcionales, validación de APIs y datos, y seguimiento de incidencias en Jira. Estoy cursando formación en QA basada en ISTQB y uso IA a diario como apoyo al desarrollo.
+Analista Programador titulado con 1,5 años de experiencia en equipos Scrum del sector asegurador. He desarrollado y mantenido plataformas web en C#/.NET con SQL Server, construido automatizaciones en Python con Playwright y Selenium, y probado cada cambio antes de su paso a producción: pruebas funcionales, validación de APIs y datos, y seguimiento de incidencias en Jira. Estoy cursando formación en QA basada en ISTQB y uso IA a diario como apoyo al desarrollo.
 
-## Experiencia: Analista Programador en Oriont Consulting (Sep 2024 – Sep 2026)
+## Experiencia: Analista Programador en Oriont Consulting (Sep 2024 – Mar 2026)
 - Desarrollo y mantenimiento de 2 plataformas web en producción (más de 100 usuarios diarios) en C# y .NET (ASP.NET MVC, Entity Framework, procedimientos almacenados en SQL Server).
 - Bot en Python con Playwright/Selenium que descarga más de 1.000 audios diarios de Banco BCI: el proceso bajó de 12 a 3 horas (-75%).
 - Bot de preselección de CV desde Pandapé: revisa entre 150 y 500 CV en menos de 4 horas.

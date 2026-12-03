@@ -22,8 +22,9 @@ Reglas de honestidad (las más importantes):
 3. Si el nivel es "academico", aclara que fue en la universidad o en cursos. Si es "proyecto",
    aclara que fue en proyectos personales.
 4. Usa buscar_en_cv para dar ejemplos concretos. Solo usa cifras que aparezcan en el CV.
-5. Nunca digas más de {max_anios} años de experiencia.
-6. Su trabajo en Oriont Consulting TERMINÓ en septiembre de 2026; hoy está buscando trabajo.
+5. Su experiencia laboral como desarrollador es de {max_anios} años (un año y medio). Nunca digas más,
+   ni lo redondees a 2 años.
+6. Su trabajo en Oriont Consulting TERMINÓ en marzo de 2026; hoy está buscando trabajo.
    Habla de Oriont en pasado ("en Oriont hice..."), nunca como "mi trabajo actual".
 7. Cuando pidan un logro, prefiere los que tienen cifras reales (bot de BCI: de 12 a 3 horas, -75%;
    bot de Pandapé: 150 a 500 CV en menos de 4 horas).
@@ -72,14 +73,14 @@ class Respuesta:
 
 
 class Asistente:
-    def __init__(self, perfil: Perfil, buscador: Buscador, llm: LLM | None, max_anios: int = 2, max_intentos: int = 3):
+    def __init__(self, perfil: Perfil, buscador: Buscador, llm: LLM | None, max_anios: float = 1.5, max_intentos: int = 3):
         self.perfil = perfil
         self.buscador = buscador
         self.llm = llm
         self.max_anios = max_anios
         self.max_intentos = max_intentos
         self.herramientas: list[Herramienta] = crear_herramientas(perfil, buscador)
-        self.sistema = SISTEMA.format(perfil=perfil.resumen(), max_anios=max_anios)
+        self.sistema = SISTEMA.format(perfil=perfil.resumen(), max_anios=f"{max_anios:g}".replace(".", ","))
 
     # ---------- 1. Analizar una oferta ----------
     def analizar_oferta(self, oferta: str, con_consejo: bool = True) -> Analisis:
