@@ -32,7 +32,7 @@ class Config:
         _cargar_env(RAIZ / ".env")
         return cls(
             api_key=os.getenv("GEMINI_API_KEY") or None,
-            modelo=os.getenv("GEMINI_MODEL", "gemini-2.5-flash"),
+            modelo=os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite"),
             modelo_embeddings=os.getenv("GEMINI_EMBED_MODEL", "gemini-embedding-001"),
             ruta_cv=Path(os.getenv("CV_PATH", RAIZ / "data" / "cv.md")),
             ruta_perfil=Path(os.getenv("PERFIL_PATH", RAIZ / "data" / "perfil.yaml")),
