@@ -14,6 +14,7 @@ from pathlib import Path
 import yaml
 
 from app.asistente import crear_asistente
+from app.llm import ErrorLLM
 from app.perfil import normalizar
 
 AQUI = Path(__file__).resolve().parent
@@ -51,7 +52,11 @@ def main() -> int:
     datos = yaml.safe_load((AQUI / "casos.yaml").read_text(encoding="utf-8"))
     resultados = []
     for caso in datos["casos"]:
-        res = evaluar_caso(asistente, caso, datos.get("prohibidas_siempre", []))
+        try:
+            res = evaluar_caso(asistente, caso, datos.get("prohibidas_siempre", []))
+        except ErrorLLM as e:
+            print(f"\n{e}")
+            return 1
         resultados.append(res)
         marca = "OK  " if res["paso"] else "FALLA"
         print(f"{marca} {res['id']:<26} {res['caracteres']:>4} car.  herramientas: {len(res['herramientas_usadas'])}")

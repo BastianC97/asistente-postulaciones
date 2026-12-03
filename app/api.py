@@ -9,6 +9,7 @@ from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
 from .asistente import Asistente, crear_asistente
+from .llm import ErrorLLM
 
 app = FastAPI(
     title="Asistente de postulaciones",
@@ -44,11 +45,17 @@ def salud(a: Asistente = Depends(obtener_asistente)):
 
 @app.post("/analizar")
 def analizar(p: PedidoAnalisis, a: Asistente = Depends(obtener_asistente)):
-    return a.analizar_oferta(p.oferta).como_dict()
+    try:
+        return a.analizar_oferta(p.oferta).como_dict()
+    except ErrorLLM as e:
+        raise HTTPException(502, str(e))
 
 
 @app.post("/responder")
 def responder(p: PedidoRespuesta, a: Asistente = Depends(obtener_asistente)):
     if a.llm is None:
         raise HTTPException(503, "Falta configurar GEMINI_API_KEY en el archivo .env")
-    return a.responder(p.pregunta, p.oferta, p.max_caracteres).como_dict()
+    try:
+        return a.responder(p.pregunta, p.oferta, p.max_caracteres).como_dict()
+    except ErrorLLM as e:
+        raise HTTPException(502, str(e))

@@ -37,3 +37,19 @@ def test_ejecuta_herramienta_y_devuelve_texto(perfil, buscador):
     segunda = cliente.llamadas[1]
     assert len(segunda) == 3
     assert segunda[2].parts[0].function_response.name == "verificar_habilidad"
+
+
+def test_error_de_red_se_vuelve_mensaje_claro(perfil, buscador):
+    import pytest
+    from app.llm import ErrorLLM
+
+    class ClienteCaido:
+        def __init__(self):
+            self.models = self
+
+        def generate_content(self, **_):
+            raise OSError("[Errno 11001] getaddrinfo failed")
+
+    llm = GeminiLLM("x", "m", "e", cliente=ClienteCaido())
+    with pytest.raises(ErrorLLM, match="No hay conexión"):
+        llm.generar("s", "hola", crear_herramientas(perfil, buscador))

@@ -20,6 +20,10 @@ class Resultado:
     pasos: list[Paso] = field(default_factory=list)
 
 
+class ErrorLLM(RuntimeError):
+    """Error del LLM con un mensaje pensado para el usuario."""
+
+
 class LLM(Protocol):
     def generar(self, sistema: str, mensaje: str, herramientas: list[Herramienta]) -> Resultado: ...
 
@@ -53,7 +57,8 @@ class GeminiLLM:
         pasos: list[Paso] = []
 
         for _ in range(self.max_pasos):
-            resp = self.cliente.models.generate_content(model=self.modelo, contents=historial, config=config)
+            resp = self._llamar(lambda: self.cliente.models.generate_content(
+                model=self.modelo, contents=historial, config=config))
             llamadas = resp.function_calls or []
             if not llamadas:
                 return Resultado((resp.text or "").strip(), pasos)
@@ -70,6 +75,21 @@ class GeminiLLM:
 
         raise RuntimeError(f"El modelo no terminó después de {self.max_pasos} pasos.")
 
+    @staticmethod
+    def _llamar(funcion):
+        """Convierte los errores de red o de la API en un mensaje entendible."""
+        try:
+            return funcion()
+        except Exception as e:
+            nombre = type(e).__name__
+            if "Connect" in nombre or "getaddrinfo" in str(e) or "Timeout" in nombre:
+                raise ErrorLLM(f"No hay conexión con Gemini ({e}). Revisa tu internet, VPN o antivirus.") from e
+            if "API key" in str(e) or "401" in str(e) or "403" in str(e) or "PERMISSION" in str(e):
+                raise ErrorLLM(f"Gemini rechazó la API key ({e}). Revisa GEMINI_API_KEY en .env.") from e
+            if "429" in str(e) or "RESOURCE_EXHAUSTED" in str(e):
+                raise ErrorLLM("Se agotó la cuota gratis de Gemini por ahora. Espera un minuto y reintenta.") from e
+            raise ErrorLLM(f"Error de Gemini: {nombre}: {e}") from e
+
     def embeddings(self, textos: list[str]) -> list[list[float]]:
-        resp = self.cliente.models.embed_content(model=self.modelo_embeddings, contents=textos)
+        resp = self._llamar(lambda: self.cliente.models.embed_content(model=self.modelo_embeddings, contents=textos))
         return [e.values for e in resp.embeddings]
