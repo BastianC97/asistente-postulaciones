@@ -59,7 +59,7 @@ Abre http://localhost:8000.
 ## Tests y evals
 
 ```bash
-pytest -q                 # 15 tests, sin internet ni API key
+pytest -q                 # 17 tests, sin internet ni API key
 python -m evals.run_evals # corre los casos contra Gemini y guarda el detalle en evals/resultados/
 ```
 

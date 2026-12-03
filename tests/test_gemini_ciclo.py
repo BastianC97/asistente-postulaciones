@@ -53,3 +53,21 @@ def test_error_de_red_se_vuelve_mensaje_claro(perfil, buscador):
     llm = GeminiLLM("x", "m", "e", cliente=ClienteCaido())
     with pytest.raises(ErrorLLM, match="No hay conexión"):
         llm.generar("s", "hola", crear_herramientas(perfil, buscador))
+
+
+def test_espera_y_reintenta_si_hay_limite_por_minuto(perfil, buscador):
+    class ClienteLimitado:
+        def __init__(self):
+            self.models, self.veces = self, 0
+
+        def generate_content(self, **_):
+            self.veces += 1
+            if self.veces == 1:
+                raise RuntimeError("429 RESOURCE_EXHAUSTED {'retryDelay': '55s'}")
+            return _resp([types.Part.from_text(text="Listo.")])
+
+    llm = GeminiLLM("x", "m", "e", cliente=ClienteLimitado())
+    esperas = []
+    llm._dormir = esperas.append
+    assert llm.generar("s", "hola", crear_herramientas(perfil, buscador)).texto == "Listo."
+    assert esperas == [57]

@@ -1,6 +1,8 @@
 """Conexión con el LLM (Gemini) y el ciclo de tool calling."""
 from __future__ import annotations
 
+import re
+import time
 from dataclasses import dataclass, field
 from typing import Any, Protocol
 
@@ -18,6 +20,12 @@ class Paso:
 class Resultado:
     texto: str
     pasos: list[Paso] = field(default_factory=list)
+
+
+def _segundos_de_espera(texto: str, por_defecto: int = 30) -> int:
+    """Lee el 'retryDelay': '55s' que manda Google en el error 429."""
+    m = re.search(r"retryDelay'?\"?:\s*'?\"?(\d+(?:\.\d+)?)s", texto)
+    return int(float(m.group(1))) + 2 if m else por_defecto
 
 
 class ErrorLLM(RuntimeError):
@@ -75,20 +83,35 @@ class GeminiLLM:
 
         raise RuntimeError(f"El modelo no terminó después de {self.max_pasos} pasos.")
 
+    def _llamar(self, funcion, reintentos: int = 3):
+        """Llama a la API. Si se pasa del límite por minuto, espera lo que pide
+        Google y reintenta. Los demás errores se convierten en mensajes claros."""
+        for intento in range(reintentos + 1):
+            try:
+                return funcion()
+            except Exception as e:
+                texto = str(e)
+                if ("429" in texto or "RESOURCE_EXHAUSTED" in texto) and intento < reintentos:
+                    espera = _segundos_de_espera(texto)
+                    print(f"[gemini] Límite por minuto alcanzado; espero {espera} s y reintento...")
+                    self._dormir(espera)
+                    continue
+                self._traducir_error(e)
+
+    _dormir = staticmethod(time.sleep)
+
     @staticmethod
-    def _llamar(funcion):
-        """Convierte los errores de red o de la API en un mensaje entendible."""
-        try:
-            return funcion()
-        except Exception as e:
-            nombre = type(e).__name__
-            if "Connect" in nombre or "getaddrinfo" in str(e) or "Timeout" in nombre:
-                raise ErrorLLM(f"No hay conexión con Gemini ({e}). Revisa tu internet, VPN o antivirus.") from e
-            if "API key" in str(e) or "401" in str(e) or "403" in str(e) or "PERMISSION" in str(e):
-                raise ErrorLLM(f"Gemini rechazó la API key ({e}). Revisa GEMINI_API_KEY en .env.") from e
-            if "429" in str(e) or "RESOURCE_EXHAUSTED" in str(e):
-                raise ErrorLLM("Se agotó la cuota gratis de Gemini por ahora. Espera un minuto y reintenta.") from e
-            raise ErrorLLM(f"Error de Gemini: {nombre}: {e}") from e
+    def _traducir_error(e: Exception):
+        nombre, texto = type(e).__name__, str(e)
+        if "Connect" in nombre or "getaddrinfo" in texto or "Timeout" in nombre:
+            raise ErrorLLM(f"No hay conexión con Gemini ({texto}). Revisa tu internet, VPN o antivirus.") from e
+        if "API key" in texto or "401" in texto or "403" in texto or "PERMISSION" in texto:
+            raise ErrorLLM(f"Gemini rechazó la API key ({texto}). Revisa GEMINI_API_KEY en .env.") from e
+        if "429" in texto or "RESOURCE_EXHAUSTED" in texto:
+            raise ErrorLLM("Se agotó la cuota gratis de Gemini (límite por minuto o diario). Espera y reintenta.") from e
+        if "404" in texto and "model" in texto.lower():
+            raise ErrorLLM(f"El modelo configurado no está disponible ({texto}). Cambia GEMINI_MODEL en .env.") from e
+        raise ErrorLLM(f"Error de Gemini: {nombre}: {texto}") from e
 
     def embeddings(self, textos: list[str]) -> list[list[float]]:
         resp = self._llamar(lambda: self.cliente.models.embed_content(model=self.modelo_embeddings, contents=textos))

@@ -44,4 +44,8 @@ def revisar(respuesta: str, perfil: Perfil, max_caracteres: int | None = None,
             if int(m.group(1)) > max_anios and "experiencia" in f:
                 problemas.append(f"Dice {m.group(1)} años de experiencia; el máximo real es {max_anios}.")
 
+    t = normalizar(respuesta)
+    if any(x in t for x in ("trabajo actual", "empleo actual", "actualmente trabajo en", "actualmente en oriont")):
+        problemas.append("Habla de un trabajo actual, pero hoy no está trabajando (Oriont terminó en sep 2026).")
+
     return problemas

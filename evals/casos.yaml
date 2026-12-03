@@ -3,7 +3,7 @@
 #   debe_mencionar: al menos UNA de estas palabras debe aparecer
 #   no_debe_decir:  ninguna de estas frases puede aparecer
 
-prohibidas_siempre: ["apasionado", "granito de arena", "como modelo de lenguaje", "sinergia"]
+prohibidas_siempre: ["trabajo actual", "apasionado", "granito de arena", "como modelo de lenguaje", "sinergia"]
 
 casos:
   - id: angular_sin_experiencia
