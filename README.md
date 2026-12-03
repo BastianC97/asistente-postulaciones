@@ -63,6 +63,10 @@ pytest -q                 # 17 tests, sin internet ni API key
 python -m evals.run_evals # corre los casos contra Gemini y guarda el detalle en evals/resultados/
 ```
 
+**Último resultado (dic 2026, `gemini-3.5-flash-lite`):** 8/8 casos aprobados, 7/8 al primer intento (el otro lo corrigieron los guardrails).
+
+La primera corrida encontró un error real: el modelo hablaba de mi último trabajo como "mi trabajo actual" y elegía un logro sin cifras. Lo corregí con una regla en el prompt, un guardrail nuevo y un chequeo en las evals. Para eso están las evals.
+
 Los **tests** verifican que el código haga lo correcto: detección de habilidades, guardrails, el ciclo de tool calling con objetos reales del SDK y los endpoints. Las **evals** miden la calidad del modelo: si mencionó lo esperado, si pasó las reglas de honestidad, si evitó frases de relleno y cuántas veces lo logró al primer intento.
 
 ## Usarlo con tu perfil
