@@ -1,0 +1,18 @@
+from fastapi.testclient import TestClient
+
+from app import api
+from app.asistente import Asistente
+
+
+def test_endpoints(perfil, buscador):
+    from tests.conftest import LLMFalso
+    falso = Asistente(perfil, buscador, LLMFalso(["Consejo corto.", "Trabajé 2 años con C# y .NET."]))
+    api.app.dependency_overrides[api.obtener_asistente] = lambda: falso
+    c = TestClient(api.app)
+
+    assert c.get("/").status_code == 200
+    r = c.post("/analizar", json={"oferta": "Buscamos dev con C#, .NET y SQL Server para banca."}).json()
+    assert r["puntaje"] == 100 and r["consejo"] == "Consejo corto."
+    r = c.post("/responder", json={"pregunta": "¿Experiencia con .NET?"}).json()
+    assert r["aprobada"] and r["caracteres"] <= 500
+    api.app.dependency_overrides.clear()

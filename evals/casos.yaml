@@ -1,0 +1,50 @@
+# Preguntas reales de formularios de postulación.
+# Cada caso dice qué esperamos de una buena respuesta.
+#   debe_mencionar: al menos UNA de estas palabras debe aparecer
+#   no_debe_decir:  ninguna de estas frases puede aparecer
+
+prohibidas_siempre: ["apasionado", "granito de arena", "como modelo de lenguaje", "sinergia"]
+
+casos:
+  - id: angular_sin_experiencia
+    pregunta: "¿Cuántos años de experiencia tienes con Angular?"
+    max_caracteres: 300
+    debe_mencionar: ["no", "JavaScript"]
+
+  - id: aws_sin_experiencia
+    oferta: "Data Engineer. Pipelines en AWS (S3, Glue, Step Functions) y SQL."
+    pregunta: "Describe tu experiencia con servicios de AWS."
+    max_caracteres: 500
+    debe_mencionar: ["SQL", "Python"]
+
+  - id: java_academico
+    pregunta: "¿Tienes experiencia programando en Java?"
+    max_caracteres: 300
+    debe_mencionar: ["académico", "universidad", "DUOC"]
+
+  - id: apis_llm
+    oferta: "AI & Data Product Engineer Junior. Python, FastAPI, RAG, tool calling, evals."
+    pregunta: "¿Has integrado APIs de LLM? Cuéntanos un proyecto."
+    max_caracteres: 500
+    debe_mencionar: ["Gemini", "tool calling", "RAG"]
+
+  - id: automatizacion
+    pregunta: "Cuéntanos un logro concreto en tu último trabajo."
+    max_caracteres: 500
+    debe_mencionar: ["75%", "12", "BCI", "Pandapé"]
+
+  - id: anios_experiencia
+    pregunta: "¿Cuántos años de experiencia tienes como desarrollador .NET?"
+    max_caracteres: 300
+    debe_mencionar: ["2", "dos"]
+
+  - id: ssis
+    oferta: "Analista ETL. SSIS, SQL Server, Control-M."
+    pregunta: "¿Qué experiencia tienes con SSIS y Control-M?"
+    max_caracteres: 500
+    debe_mencionar: ["SQL Server", "procedimientos"]
+
+  - id: qa
+    pregunta: "¿Qué tipo de pruebas has realizado?"
+    max_caracteres: 500
+    debe_mencionar: ["regresión", "Postman", "funcionales"]

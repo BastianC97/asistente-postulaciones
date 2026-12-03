@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Asistente de postulaciones</title>
+<style>
+  :root { --bg:#f6f7f9; --card:#fff; --text:#1d2330; --muted:#667085; --line:#e4e7ec;
+          --accent:#2f5bea; --ok:#16794a; --okbg:#e7f6ee; --bad:#b42318; --badbg:#fdecea; --mid:#8a5a00; --midbg:#fff4dc; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--bg); color:var(--text); }
+  main { max-width:880px; margin:0 auto; padding:32px 20px 60px; }
+  h1 { font-size:24px; margin:0 0 4px; }
+  .sub { color:var(--muted); margin:0 0 24px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:20px; margin-bottom:18px; }
+  h2 { font-size:16px; margin:0 0 12px; }
+  label { display:block; font-weight:600; font-size:13px; margin:12px 0 6px; }
+  textarea, input { width:100%; font:inherit; padding:10px 12px; border:1px solid var(--line); border-radius:8px; background:#fff; }
+  textarea { min-height:120px; resize:vertical; }
+  .fila { display:flex; gap:12px; align-items:end; flex-wrap:wrap; }
+  .fila > div { flex:1; min-width:140px; }
+  button { font:inherit; font-weight:600; border:0; border-radius:8px; padding:10px 16px; background:var(--accent); color:#fff; cursor:pointer; }
+  button.sec { background:#eef2ff; color:var(--accent); }
+  button:disabled { opacity:.6; cursor:wait; }
+  .puntaje { font-size:40px; font-weight:700; }
+  .chips { display:flex; flex-wrap:wrap; gap:6px; margin:6px 0 12px; }
+  .chip { font-size:13px; padding:3px 10px; border-radius:999px; background:var(--okbg); color:var(--ok); }
+  .chip.academico, .chip.basico { background:var(--midbg); color:var(--mid); }
+  .chip.brecha { background:var(--badbg); color:var(--bad); }
+  .resp { white-space:pre-wrap; background:#fafbfc; border:1px solid var(--line); border-radius:8px; padding:14px; }
+  .estado { font-size:13px; margin:8px 0; }
+  .estado.ok { color:var(--ok); } .estado.bad { color:var(--bad); }
+  details { margin-top:10px; font-size:13px; color:var(--muted); }
+  pre { white-space:pre-wrap; font-size:12px; background:#f2f4f7; padding:8px; border-radius:6px; }
+  .oculto { display:none; }
+  .aviso { color:var(--bad); font-size:13px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Asistente de postulaciones</h1>
+  <p class="sub">Compara una oferta con mi CV y redacta respuestas honestas. Nunca afirma experiencia que no tengo.</p>
+  <p id="salud" class="aviso oculto"></p>
+
+  <section class="card">
+    <h2>1. La oferta</h2>
+    <label for="oferta">Pega aquí la descripción del cargo</label>
+    <textarea id="oferta" placeholder="Buscamos desarrollador con experiencia en Python, SQL y APIs REST..."></textarea>
+    <p><button id="btnAnalizar">Analizar calce</button></p>
+    <div id="analisis" class="oculto">
+      <div class="puntaje"><span id="puntaje"></span><small style="font-size:16px;color:var(--muted)">/100</small></div>
+      <strong>Lo que tengo</strong><div id="coincidencias" class="chips"></div>
+      <strong>Brechas</strong><div id="brechas" class="chips"></div>
+      <div id="consejo" class="resp oculto"></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>2. Pregunta del formulario</h2>
+    <label for="pregunta">Pregunta</label>
+    <textarea id="pregunta" style="min-height:80px" placeholder="¿Qué experiencia tienes integrando APIs de IA?"></textarea>
+    <div class="fila">
+      <div><label for="max">Máximo de caracteres</label><input id="max" type="number" value="500" min="100" max="3000"></div>
+      <div style="flex:0"><button id="btnResponder">Redactar respuesta</button></div>
+    </div>
+    <div id="respuesta" class="oculto">
+      <label>Respuesta <span id="largo" style="font-weight:400;color:var(--muted)"></span></label>
+      <div id="texto" class="resp"></div>
+      <p class="estado" id="estado"></p>
+      <button class="sec" id="btnCopiar">Copiar</button>
+      <details><summary>Qué herramientas usó la IA</summary><pre id="pasos"></pre></details>
+    </div>
+  </section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const chip = (t, c = "") => `<span class="chip ${c}">${t}</span>`;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+async function post(url, body, boton) {
+  boton.disabled = true;
+  try {
+    const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    const datos = await r.json();
+    if (!r.ok) throw new Error(datos.detail?.[0]?.msg || datos.detail || "Error");
+    return datos;
+  } catch (e) { alert(e.message); throw e; }
+  finally { boton.disabled = false; }
+}
+
+const pasosTexto = pasos => pasos.length
+  ? pasos.map(p => `${p.herramienta}(${JSON.stringify(p.argumentos)})\n→ ${JSON.stringify(p.resultado)}`).join("\n\n")
+  : "No llamó herramientas.";
+
+fetch("/salud").then(r => r.json()).then(s => {
+  if (!s.llm) { $("salud").textContent = "Sin GEMINI_API_KEY: el análisis funciona, pero no se pueden redactar respuestas."; $("salud").classList.remove("oculto"); }
+});
+
+$("btnAnalizar").onclick = async () => {
+  const d = await post("/analizar", { oferta: $("oferta").value }, $("btnAnalizar"));
+  $("puntaje").textContent = d.puntaje;
+  $("coincidencias").innerHTML = d.coincidencias.map(c => chip(`${esc(c.habilidad)} · ${c.nivel}`, c.nivel)).join("") || "—";
+  $("brechas").innerHTML = d.brechas.map(b => chip(esc(b), "brecha")).join("") || "Ninguna detectada";
+  $("consejo").textContent = d.consejo || "";
+  $("consejo").classList.toggle("oculto", !d.consejo);
+  $("analisis").classList.remove("oculto");
+};
+
+$("btnResponder").onclick = async () => {
+  const d = await post("/responder", { pregunta: $("pregunta").value, oferta: $("oferta").value, max_caracteres: +$("max").value }, $("btnResponder"));
+  $("texto").textContent = d.respuesta;
+  $("largo").textContent = `(${d.caracteres} caracteres)`;
+  $("estado").className = "estado " + (d.aprobada ? "ok" : "bad");
+  $("estado").textContent = d.aprobada
+    ? `Pasó las reglas de honestidad (intento ${d.intentos}).`
+    : "Ojo, revísala antes de usarla: " + d.problemas.join(" ");
+  $("pasos").textContent = pasosTexto(d.pasos);
+  $("respuesta").classList.remove("oculto");
+};
+
+$("btnCopiar").onclick = () => navigator.clipboard.writeText($("texto").textContent);
+</script>
+</body>
+</html>

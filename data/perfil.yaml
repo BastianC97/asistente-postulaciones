@@ -1,0 +1,81 @@
+# Fuente de verdad sobre lo que SÉ y lo que NO sé.
+# El asistente nunca puede afirmar experiencia que no esté aquí.
+#
+# Niveles:
+#   profesional -> lo usé en un trabajo real
+#   proyecto    -> lo usé en proyectos personales (no en un trabajo)
+#   academico   -> lo vi en la universidad o en cursos
+#   basico      -> lo manejo a nivel básico
+#   ninguna     -> no tengo experiencia (el asistente debe decirlo con honestidad)
+#
+# Cada habilidad puede tener "alias": otras formas en que aparece en una oferta.
+
+habilidades:
+  # --- Desarrollo ---
+  - {nombre: "C#", nivel: profesional, alias: ["csharp", "c sharp"]}
+  - {nombre: ".NET", nivel: profesional, alias: ["dotnet", ".net core", ".net framework", "net core"]}
+  - {nombre: "ASP.NET MVC", nivel: profesional, alias: ["asp.net", "asp.net core", "mvc"]}
+  - {nombre: "Entity Framework", nivel: profesional, alias: ["ef core"]}
+  - {nombre: "Python", nivel: profesional}
+  - {nombre: "JavaScript", nivel: profesional, alias: ["js"]}
+  - {nombre: "Node.js", nivel: proyecto, alias: ["node", "nodejs"]}
+  - {nombre: "HTML", nivel: profesional, alias: ["html5"]}
+  - {nombre: "CSS", nivel: profesional, alias: ["css3"]}
+  - {nombre: "Bootstrap", nivel: profesional}
+  - {nombre: "Tailwind", nivel: proyecto, alias: ["tailwindcss"]}
+  - {nombre: "Java", nivel: academico}
+  - {nombre: "PHP / Laravel", nivel: basico, alias: ["php", "laravel"]}
+
+  # --- Datos y APIs ---
+  - {nombre: "SQL Server", nivel: profesional, alias: ["sql", "t-sql", "tsql", "mssql", "stored procedures", "procedimientos almacenados"]}
+  - {nombre: "PostgreSQL", nivel: academico, alias: ["postgres"]}
+  - {nombre: "MySQL", nivel: academico}
+  - {nombre: "APIs REST", nivel: profesional, alias: ["api rest", "rest", "restful", "apis"]}
+  - {nombre: "Postman", nivel: profesional}
+  - {nombre: "Swagger", nivel: profesional, alias: ["openapi"]}
+  - {nombre: "Microservicios", nivel: profesional, alias: ["microservices"]}
+  - {nombre: "Power BI", nivel: basico}
+  - {nombre: "Excel", nivel: profesional}
+
+  # --- QA y automatización ---
+  - {nombre: "Pruebas funcionales y de regresión", nivel: profesional, alias: ["qa", "testing", "pruebas funcionales", "regresión", "regresion"]}
+  - {nombre: "Playwright", nivel: profesional}
+  - {nombre: "Selenium", nivel: profesional}
+  - {nombre: "xUnit / NUnit", nivel: profesional, alias: ["xunit", "nunit", "pruebas unitarias", "unit testing"]}
+  - {nombre: "Jira", nivel: profesional}
+  - {nombre: "ISTQB", nivel: academico}
+
+  # --- Herramientas ---
+  - {nombre: "Git / GitHub", nivel: profesional, alias: ["git", "github"]}
+  - {nombre: "Azure DevOps", nivel: profesional}
+  - {nombre: "Azure", nivel: basico, alias: ["azure portal", "azure storage"]}
+  - {nombre: "CI/CD", nivel: basico, alias: ["ci cd", "pipelines"]}
+  - {nombre: "Scrum", nivel: profesional, alias: ["agile", "ágil", "agil"]}
+  - {nombre: "Google Workspace", nivel: profesional}
+
+  # --- IA (lo que aprendí haciendo este proyecto) ---
+  - {nombre: "APIs de LLM (Gemini)", nivel: proyecto, alias: ["llm", "llms", "gemini", "ia generativa", "genai"]}
+  - {nombre: "Tool calling", nivel: proyecto, alias: ["function calling", "tool use"]}
+  - {nombre: "RAG", nivel: proyecto, alias: ["retrieval augmented generation", "embeddings"]}
+  - {nombre: "FastAPI", nivel: proyecto}
+  - {nombre: "MCP", nivel: basico, alias: ["model context protocol", "mcp server", "servidores mcp"]}
+  - {nombre: "Evals de LLM", nivel: proyecto, alias: ["evals"]}
+
+  # --- Lo que NO tengo (revisa esta lista y ajústala) ---
+  - {nombre: "Angular", nivel: ninguna}
+  - {nombre: "React", nivel: ninguna, alias: ["reactjs", "react.js"]}
+  - {nombre: "Vue", nivel: ninguna, alias: ["vue.js", "vuejs"]}
+  - {nombre: "AWS", nivel: ninguna, alias: ["amazon web services", "s3", "lambda", "eventbridge", "step functions", "glue"]}
+  - {nombre: "Google Cloud", nivel: ninguna, alias: ["gcp", "cloud run", "bigquery"]}
+  - {nombre: "Docker", nivel: ninguna, alias: ["contenedores"]}
+  - {nombre: "Kubernetes", nivel: ninguna, alias: ["k8s"]}
+  - {nombre: "Terraform", nivel: ninguna}
+  - {nombre: "Django", nivel: ninguna}
+  - {nombre: "Spring Boot", nivel: ninguna, alias: ["spring"]}
+  - {nombre: "Snowflake", nivel: ninguna}
+  - {nombre: "dbt", nivel: ninguna}
+  - {nombre: "Airflow", nivel: ninguna}
+  - {nombre: "SSIS", nivel: ninguna, alias: ["dtsx"]}
+  - {nombre: "Control-M", nivel: ninguna, alias: ["control m"]}
+  - {nombre: "Moq", nivel: ninguna}
+  - {nombre: "LangChain", nivel: ninguna}

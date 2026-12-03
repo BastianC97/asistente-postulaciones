@@ -1,0 +1,143 @@
+"""La lógica principal: analizar una oferta y responder preguntas de postulación."""
+from __future__ import annotations
+
+from dataclasses import asdict, dataclass, field
+
+from . import guardrails
+from .herramientas import Herramienta, crear_herramientas
+from .llm import LLM, Paso
+from .perfil import Perfil
+from .rag import Buscador
+
+# Cuánto aporta cada nivel al puntaje de calce (0 a 1).
+PESO_NIVEL = {"profesional": 1.0, "proyecto": 0.75, "basico": 0.5, "academico": 0.4, "ninguna": 0.0}
+
+SISTEMA = """Eres el asistente de postulaciones de Bastián Cáceres González, Analista Programador en Chile.
+Escribes respuestas para formularios de postulación EN PRIMERA PERSONA, como si las escribiera él.
+
+Reglas de honestidad (las más importantes):
+1. Antes de mencionar cualquier tecnología, llama a verificar_habilidad.
+2. Si el nivel es "ninguna" o "desconocido", NO digas que la usaste. Dilo con honestidad
+   ("no he trabajado con X") y, si sirve, menciona algo relacionado que sí sabes o que estás aprendiendo.
+3. Si el nivel es "academico", aclara que fue en la universidad o en cursos. Si es "proyecto",
+   aclara que fue en proyectos personales.
+4. Usa buscar_en_cv para dar ejemplos concretos. Solo usa cifras que aparezcan en el CV.
+5. Nunca digas más de {max_anios} años de experiencia.
+
+Estilo:
+- Español de Chile, natural y directo, como lo escribiría una persona. Sin emojis, sin listas,
+  sin frases de relleno como "soy un profesional apasionado" o "me encantaría aportar mi granito de arena".
+- Respeta el máximo de caracteres que se indique.
+- Responde solo con el texto final, sin comillas ni explicaciones.
+
+Perfil resumido de Bastián:
+{perfil}
+"""
+
+
+@dataclass
+class Coincidencia:
+    habilidad: str
+    nivel: str
+    evidencia: str | None = None
+
+
+@dataclass
+class Analisis:
+    puntaje: int
+    coincidencias: list[Coincidencia]
+    brechas: list[str]
+    consejo: str | None = None
+    pasos: list[Paso] = field(default_factory=list)
+
+    def como_dict(self) -> dict:
+        return asdict(self)
+
+
+@dataclass
+class Respuesta:
+    respuesta: str
+    caracteres: int
+    aprobada: bool
+    problemas: list[str]
+    intentos: int
+    pasos: list[Paso] = field(default_factory=list)
+
+    def como_dict(self) -> dict:
+        return asdict(self)
+
+
+class Asistente:
+    def __init__(self, perfil: Perfil, buscador: Buscador, llm: LLM | None, max_anios: int = 2, max_intentos: int = 3):
+        self.perfil = perfil
+        self.buscador = buscador
+        self.llm = llm
+        self.max_anios = max_anios
+        self.max_intentos = max_intentos
+        self.herramientas: list[Herramienta] = crear_herramientas(perfil, buscador)
+        self.sistema = SISTEMA.format(perfil=perfil.resumen(), max_anios=max_anios)
+
+    # ---------- 1. Analizar una oferta ----------
+    def analizar_oferta(self, oferta: str, con_consejo: bool = True) -> Analisis:
+        """El puntaje es determinista (código, no IA): así es explicable y repetible."""
+        detectadas = self.perfil.detectar(oferta)
+        coincidencias, brechas = [], []
+        for h in detectadas:
+            if h.nivel == "ninguna":
+                brechas.append(h.nombre)
+            else:
+                evidencia = self.buscador.buscar(h.nombre, k=1)
+                coincidencias.append(Coincidencia(h.nombre, h.nivel, str(evidencia[0]) if evidencia else None))
+
+        puntaje = round(100 * sum(PESO_NIVEL[h.nivel] for h in detectadas) / len(detectadas)) if detectadas else 0
+        analisis = Analisis(puntaje, coincidencias, brechas)
+
+        if con_consejo and self.llm is not None:
+            mensaje = (
+                f"Oferta de trabajo:\n{oferta}\n\n"
+                f"Calce calculado: {puntaje}/100. Coincidencias: {[c.habilidad for c in coincidencias]}. "
+                f"Brechas: {brechas}.\n\n"
+                "En máximo 400 caracteres, dile a Bastián (en segunda persona) qué experiencia suya "
+                "destacar en esta postulación y cómo hablar con honestidad de las brechas."
+            )
+            r = self.llm.generar(self.sistema, mensaje, self.herramientas)
+            analisis.consejo, analisis.pasos = r.texto, r.pasos
+        return analisis
+
+    # ---------- 2. Responder una pregunta del formulario ----------
+    def responder(self, pregunta: str, oferta: str = "", max_caracteres: int = 500) -> Respuesta:
+        if self.llm is None:
+            raise RuntimeError("Falta GEMINI_API_KEY: sin LLM no se pueden redactar respuestas.")
+
+        base = (
+            (f"Oferta a la que postula:\n{oferta}\n\n" if oferta else "")
+            + f"Pregunta del formulario:\n{pregunta}\n\nMáximo {max_caracteres} caracteres."
+        )
+        mensaje, pasos, texto, problemas = base, [], "", []
+        for intento in range(1, self.max_intentos + 1):
+            r = self.llm.generar(self.sistema, mensaje, self.herramientas)
+            texto, pasos = r.texto, pasos + r.pasos
+            problemas = guardrails.revisar(texto, self.perfil, max_caracteres, self.max_anios)
+            if not problemas:
+                return Respuesta(texto, len(texto), True, [], intento, pasos)
+            # Le devolvemos al modelo su propio borrador con los errores para que lo corrija.
+            mensaje = (
+                f"{base}\n\nTu borrador anterior fue:\n{texto}\n\n"
+                "Tiene estos problemas, corrígelos sin inventar nada:\n- " + "\n- ".join(problemas)
+            )
+        return Respuesta(texto, len(texto), False, problemas, self.max_intentos, pasos)
+
+
+def crear_asistente(config=None, llm: LLM | None = None) -> Asistente:
+    """Arma todas las piezas a partir de la configuración."""
+    from .config import Config
+    from .llm import GeminiLLM
+    from .rag import crear_buscador
+
+    config = config or Config.cargar()
+    perfil = Perfil.desde_yaml(config.ruta_perfil)
+    if llm is None and config.api_key:
+        llm = GeminiLLM(config.api_key, config.modelo, config.modelo_embeddings)
+    embedder = getattr(llm, "embeddings", None)
+    buscador = crear_buscador(config.ruta_cv, embedder)
+    return Asistente(perfil, buscador, llm, config.max_anios)
