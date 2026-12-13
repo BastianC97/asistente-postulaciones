@@ -23,7 +23,7 @@ ESQUEMA_PERFIL = {
         "nombre": {"type": "string"},
         "cargo_objetivo": {"type": "string"},
         "anios_experiencia": {"type": "number"},
-        "trabajo_actual": {"type": ["string", "null"]},
+        "trabajo_actual": {"type": "string", "description": "vacío si hoy no trabaja"},
         "empleos": {"type": "array", "items": {"type": "object", "properties": {
             "cargo": {"type": "string"}, "empresa": {"type": "string"}, "desde": {"type": "string"},
             "hasta": {"type": "string"}, "logros": {"type": "array", "items": {"type": "string"}}}}},
@@ -40,7 +40,7 @@ ESQUEMA_REQUISITOS = {
     "properties": {"requisitos": {"type": "array", "items": {"type": "object", "properties": {
         "nombre": {"type": "string"}, "alias": {"type": "array", "items": {"type": "string"}},
         "importancia": {"type": "string", "enum": ["obligatorio", "deseable"]},
-        "habilidad": {"type": ["string", "null"]}}, "required": ["nombre", "importancia"]}}},
+        "habilidad": {"type": "string", "description": "vacío si no la tiene"}}, "required": ["nombre", "importancia"]}}},
     "required": ["requisitos"],
 }
 
@@ -50,7 +50,7 @@ Reglas:
 - Nivel según la evidencia: si lo hizo en un trabajo -> "profesional"; en práctica, voluntariado o proyecto
   propio -> "proyecto"; solo en estudios o cursos -> "academico"; si el CV lo menciona sin evidencia -> "basico".
 - anios_experiencia: suma aproximada de los años trabajados según las fechas del CV (número, ej. 1.5).
-- trabajo_actual: la empresa donde trabaja hoy si el CV dice "actual" o "presente"; si no, null.
+- trabajo_actual: la empresa donde trabaja hoy si el CV dice "actual" o "presente"; si no, texto vacío.
 - Logros: copia cifras solo si aparecen en el CV.
 - Para cada habilidad da de 2 a 5 alias cortos (sinónimos en español y en inglés) con los que podría
   aparecer en una oferta. Evita palabras demasiado comunes como alias.
@@ -62,7 +62,7 @@ SISTEMA_REQUISITOS = """Lees ofertas de trabajo de cualquier rubro y extraes sus
 - importancia: "obligatorio" si la oferta lo exige; "deseable" si dice deseable, valorable o plus.
 - Para cada requisito da un nombre corto y de 2 a 5 alias (sinónimos en español e inglés).
 - habilidad: si la persona tiene una habilidad que cubre ese requisito, escribe EXACTAMENTE el nombre de esa
-  habilidad tal como aparece en la lista; si no la tiene, null. No relaciones cosas parecidas pero distintas."""
+  habilidad tal como aparece en la lista; si no la tiene, texto vacío. No relaciones cosas parecidas pero distintas."""
 
 
 @dataclass

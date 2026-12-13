@@ -69,3 +69,17 @@ def test_generar_json_gemini_con_cliente_falso():
     llm = GeminiLLM("x", "m", "e", cliente=cliente)
     assert llm.generar_json("s", "hola", {"type": "object"}) == {"a": 1}
     assert cliente.config.response_mime_type == "application/json"
+
+
+def test_esquemas_sin_tipos_compuestos():
+    # Gemini acepta un subconjunto de JSON Schema: evitamos "type": [..] (uniones)
+    import json
+    from app.extraccion import ESQUEMA_PERFIL, ESQUEMA_REQUISITOS
+    for esquema in (ESQUEMA_PERFIL, ESQUEMA_REQUISITOS):
+        assert '"type": [' not in json.dumps(esquema)
+
+
+def test_habilidad_vacia_en_requisitos_es_none():
+    perfil = Perfil([Habilidad("Ventas", "profesional")])
+    llm = LLMFalso([], [{"requisitos": [{"nombre": "SAP", "alias": [], "importancia": "obligatorio", "habilidad": ""}]}])
+    assert requisitos_de_oferta(llm, "Oferta", perfil)[0].habilidad is None

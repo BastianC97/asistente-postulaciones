@@ -88,3 +88,20 @@ def test_privacidad(cliente):
     c, _ = cliente
     r = c.get("/privacidad")
     assert r.status_code == 200 and "18" in r.text and "Google" in r.text
+
+
+def test_perfil_malformado_da_400_y_no_500(cliente):
+    c, _ = cliente
+    for malo in (dict(PERFIL, empleos=["texto suelto"]), dict(PERFIL, habilidades=["solo texto"])):
+        r = c.post("/analizar", json={"oferta": "Oferta cualquiera de trabajo en clínica", "perfil": malo})
+        assert r.status_code == 400, r.text
+
+
+def test_limite_usa_la_ip_que_agrega_el_proxy(cliente):
+    c, _ = cliente
+    api.limite.max_peticiones = 2
+    codigos = [c.post("/analizar", headers={"X-Forwarded-For": f"9.9.9.{i}, 5.5.5.5"},
+                      json={"oferta": "Oferta de prueba para TENS en clínica", "perfil": PERFIL}).status_code
+               for i in range(3)]
+    api.limite.max_peticiones = 40
+    assert codigos == [200, 200, 429]

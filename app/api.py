@@ -52,8 +52,9 @@ def _llm_con_clave(clave: str) -> LLM:
 
 
 def _ip(request: Request) -> str:
-    reenviada = request.headers.get("x-forwarded-for", "")
-    return reenviada.split(",")[0].strip() or (request.client.host if request.client else "desconocida")
+    # La última IP la agrega el proxy de Render; las anteriores las puede inventar el cliente.
+    reenviadas = [x.strip() for x in request.headers.get("x-forwarded-for", "").split(",") if x.strip()]
+    return reenviadas[-1] if reenviadas else (request.client.host if request.client else "desconocida")
 
 
 def obtener_llm(request: Request, x_gemini_key: str | None = Header(default=None),
@@ -72,10 +73,9 @@ def _asistente(perfil: dict | None, cv_texto: str | None, llm: LLM, por_defecto:
     if perfil is None:
         return por_defecto
     try:
-        p = Perfil.desde_json(perfil)
-    except (ValueError, KeyError, TypeError) as e:
+        return Asistente(Perfil.desde_json(perfil), crear_buscador_desde_texto(preparar_cv(cv_texto or "")[0]), llm)
+    except (ValueError, KeyError, TypeError, AttributeError) as e:
         raise HTTPException(400, f"El perfil no es válido: {e}")
-    return Asistente(p, crear_buscador_desde_texto(preparar_cv(cv_texto or "")[0]), llm)
 
 
 class PedidoAnalisis(BaseModel):
