@@ -7,28 +7,26 @@ from . import guardrails
 from .herramientas import Herramienta, crear_herramientas
 from .idioma import detectar_idioma
 from .llm import LLM, Paso
-from .perfil import Perfil
+from .extraccion import Requisito, requisitos_de_oferta
+from .perfil import Habilidad, Perfil
 from .rag import Buscador
 
 # Cuánto aporta cada nivel al puntaje de calce (0 a 1).
 PESO_NIVEL = {"profesional": 1.0, "proyecto": 0.75, "basico": 0.5, "academico": 0.4, "ninguna": 0.0}
 
-SISTEMA = """Eres el asistente de postulaciones de Bastián Cáceres González, Analista Programador en Chile.
-Escribes respuestas para formularios de postulación EN PRIMERA PERSONA, como si las escribiera él.
+SISTEMA = """Eres el asistente de postulaciones de {nombre}, que busca trabajo como {cargo_objetivo}.
+Escribes respuestas para formularios de postulación EN PRIMERA PERSONA, como si las escribiera esa persona.
 
 Reglas de honestidad (las más importantes):
-1. Antes de mencionar cualquier tecnología, llama a verificar_habilidad.
-2. Si el nivel es "ninguna" o "desconocido", NO digas que la usaste. Dilo con honestidad
-   ("no he trabajado con X") y, si sirve, menciona algo relacionado que sí sabes o que estás aprendiendo.
-3. Si el nivel es "academico", aclara que fue en la universidad o en cursos. Si es "proyecto",
-   aclara que fue en proyectos personales.
+1. Antes de mencionar cualquier habilidad, herramienta, certificación o experiencia, llama a verificar_habilidad.
+2. Si el nivel es "ninguna" o "desconocido", NO digas que la tienes. Dilo con honestidad
+   ("no he trabajado con X") y, si sirve, menciona algo relacionado que sí tienes o que estás aprendiendo.
+3. Si el nivel es "academico", aclara que fue en estudios o cursos. Si es "proyecto",
+   aclara que fue en proyectos personales o en práctica.
 4. Usa buscar_en_cv para dar ejemplos concretos. Solo usa cifras que aparezcan en el CV.
-5. Su experiencia laboral como desarrollador es de {max_anios} años (un año y medio). Nunca digas más,
-   ni lo redondees a 2 años.
-6. Su trabajo en Oriont Consulting TERMINÓ en marzo de 2026; hoy está buscando trabajo.
-   Habla de Oriont en pasado ("en Oriont hice..."), nunca como "mi trabajo actual".
-7. Cuando pidan un logro, prefiere los que tienen cifras reales (bot de BCI: de 12 a 3 horas, -75%;
-   bot de Pandapé: 150 a 500 CV en menos de 4 horas).
+5. Su experiencia laboral total es de {anios} años. Nunca digas más ni lo redondees hacia arriba.
+6. {situacion_laboral}
+7. Cuando pidan un logro, prefiere los que tienen cifras reales del CV.{logros}
 
 Estilo:
 - Escribe en el idioma que se te indique en el mensaje (español o inglés).
@@ -39,9 +37,23 @@ Estilo:
 - Respeta el máximo de caracteres que se indique.
 - Responde solo con el texto final, sin comillas ni explicaciones.
 
-Perfil resumido de Bastián:
+Perfil resumido:
 {perfil}
 """
+
+
+def armar_sistema(perfil: Perfil) -> str:
+    """Prompt con los datos del perfil (nada de una persona en particular queda fijo en el código)."""
+    if perfil.trabajo_actual:
+        situacion = f"Hoy trabaja en {perfil.trabajo_actual}."
+    else:
+        situacion = ("Hoy no está trabajando: habla de sus empleos en pasado (\"en X hice...\"), "
+                     "nunca como \"mi trabajo actual\".")
+    logros = [f"{l} ({e.get('empresa', '')})" for e in perfil.empleos for l in e.get("logros") or []]
+    texto_logros = ("\n   Logros con cifras del CV: " + "; ".join(logros)) if logros else ""
+    anios = f"{perfil.anios_experiencia:g}".replace(".", ",")
+    return SISTEMA.format(nombre=perfil.nombre or "la persona", cargo_objetivo=perfil.cargo_objetivo or "su área",
+                          anios=anios, situacion_laboral=situacion, logros=texto_logros, perfil=perfil.resumen())
 
 
 @dataclass
@@ -58,6 +70,7 @@ class Analisis:
     brechas: list[str]
     consejo: str | None = None
     pasos: list[Paso] = field(default_factory=list)
+    requisitos: list[dict] = field(default_factory=list)
 
     def como_dict(self) -> dict:
         return asdict(self)
@@ -84,22 +97,44 @@ class Asistente:
         self.llm = llm
         self.max_intentos = max_intentos
         self.herramientas: list[Herramienta] = crear_herramientas(perfil, buscador)
-        self.sistema = SISTEMA.format(perfil=perfil.resumen(), max_anios=f"{perfil.anios_experiencia:g}".replace(".", ","))
+        self.sistema = armar_sistema(perfil)
+        self._requisitos: dict[str, list[Requisito]] = {}
 
     # ---------- 1. Analizar una oferta ----------
-    def analizar_oferta(self, oferta: str, con_consejo: bool = True) -> Analisis:
-        """El puntaje es determinista (código, no IA): así es explicable y repetible."""
-        detectadas = self.perfil.detectar(oferta)
-        coincidencias, brechas = [], []
-        for h in detectadas:
-            if h.nivel == "ninguna":
-                brechas.append(h.nombre)
-            else:
-                evidencia = self.buscador.buscar(h.nombre, k=1)
-                coincidencias.append(Coincidencia(h.nombre, h.nivel, str(evidencia[0]) if evidencia else None))
+    def requisitos(self, oferta: str) -> list[Requisito]:
+        """Requisitos de la oferta. Con IA los extrae y relaciona con el perfil (una vez por oferta);
+        sin IA usa la detección por alias del perfil y todo cuenta como obligatorio."""
+        if oferta in self._requisitos:
+            return self._requisitos[oferta]
+        if self.llm is not None:
+            reqs = requisitos_de_oferta(self.llm, oferta, self.perfil)
+        else:
+            reqs = [Requisito(h.nombre, list(h.alias), "obligatorio", None if h.nivel == "ninguna" else h.nombre)
+                    for h in self.perfil.detectar(oferta)]
+        self._requisitos[oferta] = reqs
+        return reqs
 
-        puntaje = round(100 * sum(PESO_NIVEL[h.nivel] for h in detectadas) / len(detectadas)) if detectadas else 0
-        analisis = Analisis(puntaje, coincidencias, brechas)
+    def analizar_oferta(self, oferta: str, con_consejo: bool = True) -> Analisis:
+        """El puntaje lo calcula el código (no la IA): nivel x importancia (obligatorio 2, deseable 1)."""
+        por_nombre = {h.nombre: h for h in self.perfil.habilidades}
+        coincidencias, brechas, detalle = [], [], []
+        total = obtenido = 0.0
+        for r in self.requisitos(oferta):
+            peso = 2 if r.importancia == "obligatorio" else 1
+            h = por_nombre.get(r.habilidad) if r.habilidad else None
+            total += peso
+            if h is not None:
+                obtenido += peso * PESO_NIVEL[h.nivel]
+                evidencia = h.evidencia or next((str(f) for f in self.buscador.buscar(h.nombre, k=1)), None)
+                if h.nombre not in [c.habilidad for c in coincidencias]:
+                    coincidencias.append(Coincidencia(h.nombre, h.nivel, evidencia))
+            else:
+                brechas.append(r.nombre)
+            detalle.append({"nombre": r.nombre, "importancia": r.importancia,
+                            "habilidad": h.nombre if h else None, "nivel": h.nivel if h else None})
+
+        puntaje = round(100 * obtenido / total) if total else 0
+        analisis = Analisis(puntaje, coincidencias, brechas, requisitos=detalle)
 
         if con_consejo and self.llm is not None:
             mensaje = (
@@ -107,7 +142,7 @@ class Asistente:
                 f"Calce calculado: {puntaje}/100. Coincidencias: {[c.habilidad for c in coincidencias]}. "
                 f"Brechas: {brechas}.\n\n"
                 "Escribe en ESPAÑOL aunque la oferta esté en inglés. "
-                "En máximo 400 caracteres, dile a Bastián (en segunda persona) qué experiencia suya "
+                "En máximo 400 caracteres, dile a la persona (en segunda persona) qué experiencia suya "
                 "destacar en esta postulación y cómo hablar con honestidad de las brechas."
             )
             r = self.llm.generar(self.sistema, mensaje, self.herramientas)
@@ -125,16 +160,26 @@ class Asistente:
             idioma = detectar_idioma(pregunta, por_defecto=detectar_idioma(oferta))
         nombre_idioma = "INGLÉS" if idioma == "en" else "ESPAÑOL"
 
+        # Lo que la oferta pide y la persona no tiene también queda prohibido afirmarlo.
+        perfil, herramientas, no_tiene = self.perfil, self.herramientas, ""
+        if oferta:
+            brechas = [r for r in self.requisitos(oferta) if r.habilidad is None]
+            if brechas:
+                perfil = self.perfil.con_brechas([Habilidad(r.nombre, "ninguna", r.alias) for r in brechas])
+                herramientas = crear_herramientas(perfil, self.buscador)
+                no_tiene = "\n\nRequisitos de la oferta que NO tiene:\n" + "\n".join(
+                    f"- NO tiene: {r.nombre}" for r in brechas)
+
         base = (
-            (f"Oferta a la que postula:\n{oferta}\n\n" if oferta else "")
+            (f"Oferta a la que postula:\n{oferta}{no_tiene}\n\n" if oferta else "")
             + f"Pregunta del formulario:\n{pregunta}\n\n"
             + f"Responde en {nombre_idioma}. Máximo {max_caracteres} caracteres."
         )
         mensaje, pasos, texto, problemas = base, [], "", []
         for intento in range(1, self.max_intentos + 1):
-            r = self.llm.generar(self.sistema, mensaje, self.herramientas)
+            r = self.llm.generar(self.sistema, mensaje, herramientas)
             texto, pasos = r.texto, pasos + r.pasos
-            problemas = guardrails.revisar(texto, self.perfil, max_caracteres)
+            problemas = guardrails.revisar(texto, perfil, max_caracteres)
             if not problemas:
                 return Respuesta(texto, len(texto), True, [], intento, pasos, idioma)
             # Le devolvemos al modelo su propio borrador con los errores para que lo corrija.

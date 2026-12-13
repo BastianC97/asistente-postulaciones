@@ -122,3 +122,8 @@ def crear_buscador(ruta_cv: str | Path, embedder: Embedder | None = None) -> Bus
         except Exception as e:  # sin red, cuota agotada, etc.
             print(f"[rag] No se pudieron crear embeddings ({e}); uso BM25.")
     return BuscadorBM25(fragmentos)
+
+
+def crear_buscador_desde_texto(texto: str) -> Buscador:
+    """Buscador BM25 sobre el texto de un CV subido (sin embeddings, para no gastar cuota)."""
+    return BuscadorBM25(fragmentar_markdown(texto or ""))

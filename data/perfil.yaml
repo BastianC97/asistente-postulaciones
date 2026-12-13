@@ -14,6 +14,14 @@ nombre: "Bastián"
 cargo_objetivo: "Desarrollador Python | Automatización e IA aplicada"
 anios_experiencia: 1.5
 trabajo_actual: null   # Oriont terminó en mar 2026
+empleos:
+  - cargo: "Analista Programador"
+    empresa: "Oriont Consulting"
+    desde: "sep 2024"
+    hasta: "mar 2026"
+    logros:
+      - "Bot de BCI en Python: el proceso bajó de 12 a 3 horas (-75%)"
+      - "Bot de Pandapé: revisa entre 150 y 500 CV en menos de 4 horas"
 
 habilidades:
   # --- Desarrollo ---

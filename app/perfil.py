@@ -85,9 +85,14 @@ class Perfil:
 
     def con_brechas(self, brechas: list[Habilidad]) -> "Perfil":
         """Copia del perfil con habilidades extra que la persona NO tiene (las brechas de una oferta)."""
-        existentes = {normalizar(h.nombre) for h in self.habilidades}
-        extra = [Habilidad(b.nombre, "ninguna", list(b.alias)) for b in brechas
-                 if normalizar(b.nombre) not in existentes]
+        existentes = {normalizar(t) for h in self.habilidades if h.nivel != "ninguna" for t in h.terminos}
+        extra = []
+        for b in brechas:
+            if normalizar(b.nombre) in existentes:
+                continue
+            # Un alias de la brecha que coincide con algo que la persona SÍ tiene no debe bloquearlo
+            # (ej. la oferta pide "SQL avanzado" con alias "sql" y la persona sabe SQL Server).
+            extra.append(Habilidad(b.nombre, "ninguna", [a for a in b.alias if normalizar(a) not in existentes]))
         return Perfil(self.habilidades + extra, self.nombre, self.cargo_objetivo,
                       self.anios_experiencia, self.trabajo_actual, self.empleos)
 

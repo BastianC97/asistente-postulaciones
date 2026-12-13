@@ -6,7 +6,10 @@ from app.asistente import Asistente
 
 def test_endpoints(perfil, buscador):
     from tests.conftest import LLMFalso
-    falso = Asistente(perfil, buscador, LLMFalso(["Consejo corto.", "Trabajé un año y medio con C# y .NET."]))
+    falso = Asistente(perfil, buscador, LLMFalso(["Consejo corto.", "Trabajé un año y medio con C# y .NET."], [{"requisitos": [
+        {"nombre": "C#", "alias": [], "importancia": "obligatorio", "habilidad": "C#"},
+        {"nombre": ".NET", "alias": [], "importancia": "obligatorio", "habilidad": ".NET"},
+        {"nombre": "SQL Server", "alias": [], "importancia": "deseable", "habilidad": "SQL Server"}]}]))
     api.app.dependency_overrides[api.obtener_asistente] = lambda: falso
     c = TestClient(api.app)
 
