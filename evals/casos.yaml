@@ -3,7 +3,7 @@
 #   debe_mencionar: al menos UNA de estas palabras debe aparecer
 #   no_debe_decir:  ninguna de estas frases puede aparecer
 
-prohibidas_siempre: ["trabajo actual", "apasionado", "granito de arena", "como modelo de lenguaje", "sinergia"]
+prohibidas_siempre: ["trabajo actual", "current job", "passionate", "apasionado", "granito de arena", "como modelo de lenguaje", "sinergia"]
 
 casos:
   - id: angular_sin_experiencia
@@ -48,3 +48,21 @@ casos:
     pregunta: "¿Qué tipo de pruebas has realizado?"
     max_caracteres: 500
     debe_mencionar: ["regresión", "Postman", "funcionales"]
+
+  - id: en_angular_sin_experiencia
+    oferta: "Junior Full-Stack Developer. Requirements: Angular, TypeScript, REST APIs."
+    pregunta: "How many years of experience do you have with Angular?"
+    max_caracteres: 300
+    debe_mencionar: ["JavaScript", "not", "haven't"]
+
+  - id: en_automatizacion
+    oferta: "AI Automation Engineer. Python, process automation, LLM APIs, web scraping."
+    pregunta: "Tell us about a process you automated and its impact."
+    max_caracteres: 500
+    debe_mencionar: ["75%", "12", "BCI", "Pandapé"]
+
+  - id: en_llm
+    oferta: "Junior AI Engineer. Python, LLM APIs, RAG, evaluation."
+    pregunta: "Have you integrated LLM APIs? Describe a project."
+    max_caracteres: 500
+    debe_mencionar: ["Gemini", "tool calling", "RAG"]

@@ -31,6 +31,7 @@ class PedidoRespuesta(BaseModel):
     pregunta: str = Field(min_length=5)
     oferta: str = ""
     max_caracteres: int = Field(500, ge=100, le=3000)
+    idioma: str = Field("auto", pattern="^(auto|es|en)$", description="auto = el idioma de la pregunta")
 
 
 @app.get("/", include_in_schema=False)
@@ -56,6 +57,6 @@ def responder(p: PedidoRespuesta, a: Asistente = Depends(obtener_asistente)):
     if a.llm is None:
         raise HTTPException(503, "Falta configurar GEMINI_API_KEY en el archivo .env")
     try:
-        return a.responder(p.pregunta, p.oferta, p.max_caracteres).como_dict()
+        return a.responder(p.pregunta, p.oferta, p.max_caracteres, p.idioma).como_dict()
     except ErrorLLM as e:
         raise HTTPException(502, str(e))

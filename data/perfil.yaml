@@ -30,18 +30,20 @@ habilidades:
   - {nombre: "SQL Server", nivel: profesional, alias: ["sql", "t-sql", "tsql", "mssql", "stored procedures", "procedimientos almacenados"]}
   - {nombre: "PostgreSQL", nivel: academico, alias: ["postgres"]}
   - {nombre: "MySQL", nivel: academico}
-  - {nombre: "APIs REST", nivel: profesional, alias: ["api rest", "rest", "restful", "apis"]}
+  - {nombre: "APIs REST", nivel: profesional, alias: ["api rest", "restful", "apis", "rest api", "rest apis", "api integration", "integraciones"]}
   - {nombre: "Postman", nivel: profesional}
   - {nombre: "Swagger", nivel: profesional, alias: ["openapi"]}
-  - {nombre: "Microservicios", nivel: profesional, alias: ["microservices"]}
+  - {nombre: "Microservicios", nivel: profesional, alias: ["microservices", "microservice"]}
   - {nombre: "Power BI", nivel: basico}
   - {nombre: "Excel", nivel: profesional}
 
   # --- QA y automatización ---
-  - {nombre: "Pruebas funcionales y de regresión", nivel: profesional, alias: ["qa", "testing", "pruebas funcionales", "regresión", "regresion"]}
+  - {nombre: "Pruebas funcionales y de regresión", nivel: profesional, alias: ["qa", "testing", "pruebas funcionales", "regresión", "regresion", "functional testing", "regression testing", "manual testing"]}
   - {nombre: "Playwright", nivel: profesional}
+  - {nombre: "Automatización de procesos con Python", nivel: profesional, alias: ["automatización de procesos", "automatizacion de procesos", "process automation", "bots", "test automation", "automated testing", "pruebas automatizadas"]}
+  - {nombre: "Web scraping", nivel: profesional, alias: ["scraping", "web scraping", "crawler", "crawling"]}
   - {nombre: "Selenium", nivel: profesional}
-  - {nombre: "xUnit / NUnit", nivel: profesional, alias: ["xunit", "nunit", "pruebas unitarias", "unit testing"]}
+  - {nombre: "xUnit / NUnit", nivel: profesional, alias: ["xunit", "nunit", "pruebas unitarias", "unit testing", "unit tests"]}
   - {nombre: "Jira", nivel: profesional}
   - {nombre: "ISTQB", nivel: academico}
 
@@ -50,11 +52,11 @@ habilidades:
   - {nombre: "Azure DevOps", nivel: profesional}
   - {nombre: "Azure", nivel: basico, alias: ["azure portal", "azure storage"]}
   - {nombre: "CI/CD", nivel: basico, alias: ["ci cd", "pipelines"]}
-  - {nombre: "Scrum", nivel: profesional, alias: ["agile", "ágil", "agil"]}
+  - {nombre: "Scrum", nivel: profesional, alias: ["agile", "ágil", "agil", "metodologías ágiles", "agile methodologies"]}
   - {nombre: "Google Workspace", nivel: profesional}
 
   # --- IA (lo que aprendí haciendo este proyecto) ---
-  - {nombre: "APIs de LLM (Gemini)", nivel: proyecto, alias: ["llm", "llms", "gemini", "ia generativa", "genai"]}
+  - {nombre: "APIs de LLM (Gemini)", nivel: proyecto, alias: ["llm", "llms", "gemini", "ia generativa", "genai", "generative ai", "large language models", "prompt engineering", "prompting"]}
   - {nombre: "Tool calling", nivel: proyecto, alias: ["function calling", "tool use"]}
   - {nombre: "RAG", nivel: proyecto, alias: ["retrieval augmented generation", "embeddings"]}
   - {nombre: "FastAPI", nivel: proyecto}
@@ -78,4 +80,9 @@ habilidades:
   - {nombre: "SSIS", nivel: ninguna, alias: ["dtsx"]}
   - {nombre: "Control-M", nivel: ninguna, alias: ["control m"]}
   - {nombre: "Moq", nivel: ninguna}
-  - {nombre: "LangChain", nivel: ninguna}
+  - {nombre: "LangChain", nivel: ninguna, alias: ["langgraph", "llamaindex"]}
+  - {nombre: "Power Automate / Power Platform", nivel: ninguna, alias: ["power automate", "power platform", "power apps", "logic apps"]}
+  - {nombre: "UiPath / RPA corporativo", nivel: ninguna, alias: ["uipath", "automation anywhere", "blue prism"]}
+  - {nombre: "n8n / Make / Zapier", nivel: ninguna, alias: ["n8n", "make.com", "zapier"]}
+  - {nombre: "Bases de datos vectoriales", nivel: ninguna, alias: ["vector database", "vector databases", "bases vectoriales", "pinecone", "pgvector", "chroma"]}
+  - {nombre: "Fine-tuning de modelos", nivel: ninguna, alias: ["fine-tuning", "fine tuning", "finetuning"]}

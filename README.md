@@ -1,6 +1,6 @@
 # Asistente de postulaciones
 
-Pegas una oferta de trabajo y el asistente:
+Pegas una oferta de trabajo, en español o inglés, y el asistente:
 
 1. **Calcula qué tanto calza con mi CV** y muestra qué tengo, en qué nivel y qué me falta.
 2. **Redacta respuestas para formularios** (con límite de caracteres) en primera persona y con un tono natural.
@@ -34,7 +34,8 @@ flowchart LR
 | Perfil | `data/perfil.yaml`, `app/perfil.py` | La fuente de verdad: cada habilidad con su nivel (`profesional`, `proyecto`, `academico`, `basico`, `ninguna`) y sus alias. |
 | RAG | `app/rag.py` | Parte el CV en fragmentos y recupera los relevantes. Usa embeddings de Gemini y, sin API key, BM25 (búsqueda por palabras). |
 | Tool calling | `app/herramientas.py`, `app/llm.py` | El modelo pide `buscar_en_cv` y `verificar_habilidad` cuando las necesita. El ciclo está escrito a mano para que se vea cada vuelta. |
-| Guardrails | `app/guardrails.py` | Reglas en código (no IA) que revisan cada borrador: largo máximo, habilidades que no tengo, nivel académico sin aclarar y años de experiencia inflados. |
+| Guardrails | `app/guardrails.py` | Reglas en código (no IA) que revisan cada borrador, en español o inglés: largo máximo, habilidades que no tengo, nivel académico sin aclarar, años de experiencia inflados y "trabajo actual". |
+| Idioma | `app/idioma.py` | Detecta si la pregunta está en español o inglés y responde en ese idioma (o el que elijas). |
 | API y web | `app/api.py`, `app/static/index.html` | `POST /analizar`, `POST /responder`, `GET /salud`. Documentación en `/docs`. |
 | Evals | `evals/` | 8 preguntas reales de formularios para medir si el modelo responde bien. |
 
@@ -59,11 +60,11 @@ Abre http://localhost:8000.
 ## Tests y evals
 
 ```bash
-pytest -q                 # 17 tests, sin internet ni API key
-python -m evals.run_evals # corre los casos contra Gemini y guarda el detalle en evals/resultados/
+pytest -q                 # 25 tests, sin internet ni API key
+python -m evals.run_evals # corre 11 casos (8 en español, 3 en inglés) contra Gemini y guarda el detalle en evals/resultados/
 ```
 
-**Último resultado (dic 2026, `gemini-3.5-flash-lite`):** 8/8 casos aprobados, 7/8 al primer intento (el otro lo corrigieron los guardrails).
+**Último resultado (dic 2026, `gemini-3.5-flash-lite`, antes de agregar los casos en inglés):** 8/8 casos aprobados, 7/8 al primer intento (el otro lo corrigieron los guardrails).
 
 La primera corrida encontró un error real: el modelo hablaba de mi último trabajo como "mi trabajo actual" y elegía un logro sin cifras. Lo corregí con una regla en el prompt, un guardrail nuevo y un chequeo en las evals. Para eso están las evals.
 

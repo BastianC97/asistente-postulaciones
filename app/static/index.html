@@ -39,7 +39,7 @@
 <body>
 <main>
   <h1>Asistente de postulaciones</h1>
-  <p class="sub">Compara una oferta con mi CV y redacta respuestas honestas. Nunca afirma experiencia que no tengo.</p>
+  <p class="sub">Compara una oferta (en español o inglés) con mi CV y redacta respuestas honestas. Nunca afirma experiencia que no tengo.</p>
   <p id="salud" class="aviso oculto"></p>
 
   <section class="card">
@@ -61,6 +61,10 @@
     <textarea id="pregunta" style="min-height:80px" placeholder="¿Qué experiencia tienes integrando APIs de IA?"></textarea>
     <div class="fila">
       <div><label for="max">Máximo de caracteres</label><input id="max" type="number" value="500" min="100" max="3000"></div>
+      <div><label for="idioma">Idioma de la respuesta</label>
+        <select id="idioma" style="width:100%;font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:#fff">
+          <option value="auto">Automático (el de la pregunta)</option><option value="es">Español</option><option value="en">Inglés</option>
+        </select></div>
       <div style="flex:0"><button id="btnResponder">Redactar respuesta</button></div>
     </div>
     <div id="respuesta" class="oculto">
@@ -107,9 +111,9 @@ $("btnAnalizar").onclick = async () => {
 };
 
 $("btnResponder").onclick = async () => {
-  const d = await post("/responder", { pregunta: $("pregunta").value, oferta: $("oferta").value, max_caracteres: +$("max").value }, $("btnResponder"));
+  const d = await post("/responder", { pregunta: $("pregunta").value, oferta: $("oferta").value, max_caracteres: +$("max").value, idioma: $("idioma").value }, $("btnResponder"));
   $("texto").textContent = d.respuesta;
-  $("largo").textContent = `(${d.caracteres} caracteres)`;
+  $("largo").textContent = `(${d.caracteres} caracteres · ${d.idioma === "en" ? "inglés" : "español"})`;
   $("estado").className = "estado " + (d.aprobada ? "ok" : "bad");
   $("estado").textContent = d.aprobada
     ? `Pasó las reglas de honestidad (intento ${d.intentos}).`

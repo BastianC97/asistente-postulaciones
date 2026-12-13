@@ -5,6 +5,7 @@ from dataclasses import asdict, dataclass, field
 
 from . import guardrails
 from .herramientas import Herramienta, crear_herramientas
+from .idioma import detectar_idioma
 from .llm import LLM, Paso
 from .perfil import Perfil
 from .rag import Buscador
@@ -30,8 +31,11 @@ Reglas de honestidad (las más importantes):
    bot de Pandapé: 150 a 500 CV en menos de 4 horas).
 
 Estilo:
-- Español de Chile, natural y directo, como lo escribiría una persona. Sin emojis, sin listas,
-  sin frases de relleno como "soy un profesional apasionado" o "me encantaría aportar mi granito de arena".
+- Escribe en el idioma que se te indique en el mensaje (español o inglés).
+- En español: español de Chile, natural y directo. En inglés: inglés profesional y simple, de nivel B2,
+  sin palabras rebuscadas, como lo escribiría alguien hispanohablante que maneja bien el idioma.
+- Natural y directo, como lo escribiría una persona. Sin emojis, sin listas,
+  sin frases de relleno como "soy un profesional apasionado", "passionate", "I would love to bring my skills".
 - Respeta el máximo de caracteres que se indique.
 - Responde solo con el texto final, sin comillas ni explicaciones.
 
@@ -67,6 +71,7 @@ class Respuesta:
     problemas: list[str]
     intentos: int
     pasos: list[Paso] = field(default_factory=list)
+    idioma: str = "es"
 
     def como_dict(self) -> dict:
         return asdict(self)
@@ -102,6 +107,7 @@ class Asistente:
                 f"Oferta de trabajo:\n{oferta}\n\n"
                 f"Calce calculado: {puntaje}/100. Coincidencias: {[c.habilidad for c in coincidencias]}. "
                 f"Brechas: {brechas}.\n\n"
+                "Escribe en ESPAÑOL aunque la oferta esté en inglés. "
                 "En máximo 400 caracteres, dile a Bastián (en segunda persona) qué experiencia suya "
                 "destacar en esta postulación y cómo hablar con honestidad de las brechas."
             )
@@ -110,13 +116,20 @@ class Asistente:
         return analisis
 
     # ---------- 2. Responder una pregunta del formulario ----------
-    def responder(self, pregunta: str, oferta: str = "", max_caracteres: int = 500) -> Respuesta:
+    def responder(self, pregunta: str, oferta: str = "", max_caracteres: int = 500,
+                  idioma: str = "auto") -> Respuesta:
         if self.llm is None:
             raise RuntimeError("Falta GEMINI_API_KEY: sin LLM no se pueden redactar respuestas.")
 
+        # Por defecto se responde en el idioma de la pregunta (si es corta, se mira también la oferta).
+        if idioma == "auto":
+            idioma = detectar_idioma(pregunta, por_defecto=detectar_idioma(oferta))
+        nombre_idioma = "INGLÉS" if idioma == "en" else "ESPAÑOL"
+
         base = (
             (f"Oferta a la que postula:\n{oferta}\n\n" if oferta else "")
-            + f"Pregunta del formulario:\n{pregunta}\n\nMáximo {max_caracteres} caracteres."
+            + f"Pregunta del formulario:\n{pregunta}\n\n"
+            + f"Responde en {nombre_idioma}. Máximo {max_caracteres} caracteres."
         )
         mensaje, pasos, texto, problemas = base, [], "", []
         for intento in range(1, self.max_intentos + 1):
@@ -124,13 +137,13 @@ class Asistente:
             texto, pasos = r.texto, pasos + r.pasos
             problemas = guardrails.revisar(texto, self.perfil, max_caracteres, self.max_anios)
             if not problemas:
-                return Respuesta(texto, len(texto), True, [], intento, pasos)
+                return Respuesta(texto, len(texto), True, [], intento, pasos, idioma)
             # Le devolvemos al modelo su propio borrador con los errores para que lo corrija.
             mensaje = (
                 f"{base}\n\nTu borrador anterior fue:\n{texto}\n\n"
                 "Tiene estos problemas, corrígelos sin inventar nada:\n- " + "\n- ".join(problemas)
             )
-        return Respuesta(texto, len(texto), False, problemas, self.max_intentos, pasos)
+        return Respuesta(texto, len(texto), False, problemas, self.max_intentos, pasos, idioma)
 
 
 def crear_asistente(config=None, llm: LLM | None = None) -> Asistente:
