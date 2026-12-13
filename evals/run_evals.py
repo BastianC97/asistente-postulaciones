@@ -50,13 +50,15 @@ def main() -> int:
         return 1
 
     datos = yaml.safe_load((AQUI / "casos.yaml").read_text(encoding="utf-8"))
-    resultados = []
+    resultados, errores = [], []
     for caso in datos["casos"]:
         try:
             res = evaluar_caso(asistente, caso, datos.get("prohibidas_siempre", []))
         except ErrorLLM as e:
-            print(f"\n{e}")
-            return 1
+            # Un error de la API no es un fallo del modelo: se anota y se sigue con el siguiente caso.
+            print(f"ERROR {caso['id']:<26} {e}")
+            errores.append(caso["id"])
+            continue
         resultados.append(res)
         marca = "OK  " if res["paso"] else "FALLA"
         print(f"{marca} {res['id']:<26} {res['caracteres']:>4} car.  herramientas: {len(res['herramientas_usadas'])}")
@@ -66,12 +68,14 @@ def main() -> int:
     pasaron = sum(r["paso"] for r in resultados)
     primer = sum(r["chequeos"]["primer_intento"] for r in resultados)
     print(f"\nPasaron {pasaron}/{len(resultados)}  ·  bien al primer intento: {primer}/{len(resultados)}")
+    if errores:
+        print(f"Sin evaluar por errores de la API ({len(errores)}): {', '.join(errores)}. Vuelve a correr más tarde.")
 
     salida = AQUI / "resultados" / f"{datetime.now():%Y-%m-%d_%H%M}.json"
     salida.parent.mkdir(exist_ok=True)
     salida.write_text(json.dumps(resultados, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"Detalle guardado en {salida.relative_to(AQUI.parent)}")
-    return 0 if pasaron == len(resultados) else 2
+    return 0 if pasaron == len(resultados) and not errores else 2
 
 
 if __name__ == "__main__":

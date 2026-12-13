@@ -83,19 +83,30 @@ class GeminiLLM:
 
         raise RuntimeError(f"El modelo no terminó después de {self.max_pasos} pasos.")
 
-    def _llamar(self, funcion, reintentos: int = 3):
-        """Llama a la API. Si se pasa del límite por minuto, espera lo que pide
-        Google y reintenta. Los demás errores se convierten en mensajes claros."""
+    # Esperas para cuando Gemini está saturado (503) o falla de su lado (500).
+    ESPERAS_SERVIDOR = (5, 15, 30, 60)
+
+    def _llamar(self, funcion, reintentos: int = 4):
+        """Llama a la API y reintenta los errores pasajeros:
+        - 429: límite por minuto -> espera lo que pide Google.
+        - 500/503: servidor saturado -> espera cada vez más (5, 15, 30, 60 s).
+        Los demás errores se convierten en mensajes claros."""
         for intento in range(reintentos + 1):
             try:
                 return funcion()
             except Exception as e:
                 texto = str(e)
-                if ("429" in texto or "RESOURCE_EXHAUSTED" in texto) and intento < reintentos:
-                    espera = _segundos_de_espera(texto)
-                    print(f"[gemini] Límite por minuto alcanzado; espero {espera} s y reintento...")
-                    self._dormir(espera)
-                    continue
+                if intento < reintentos:
+                    if "429" in texto or "RESOURCE_EXHAUSTED" in texto:
+                        espera = _segundos_de_espera(texto)
+                        print(f"[gemini] Límite por minuto alcanzado; espero {espera} s y reintento...")
+                        self._dormir(espera)
+                        continue
+                    if any(x in texto for x in ("503", "UNAVAILABLE", "500 INTERNAL", "overloaded")):
+                        espera = self.ESPERAS_SERVIDOR[min(intento, len(self.ESPERAS_SERVIDOR) - 1)]
+                        print(f"[gemini] Servidor saturado; espero {espera} s y reintento ({intento + 1}/{reintentos})...")
+                        self._dormir(espera)
+                        continue
                 self._traducir_error(e)
 
     _dormir = staticmethod(time.sleep)
@@ -109,6 +120,9 @@ class GeminiLLM:
             raise ErrorLLM(f"Gemini rechazó la API key ({texto}). Revisa GEMINI_API_KEY en .env.") from e
         if "429" in texto or "RESOURCE_EXHAUSTED" in texto:
             raise ErrorLLM("Se agotó la cuota gratis de Gemini (límite por minuto o diario). Espera y reintenta.") from e
+        if "503" in texto or "UNAVAILABLE" in texto:
+            raise ErrorLLM("Gemini está saturado en este momento (error 503). Reintenta en unos minutos "
+                           "o cambia GEMINI_MODEL en .env por otro modelo.") from e
         if "404" in texto and "model" in texto.lower():
             raise ErrorLLM(f"El modelo configurado no está disponible ({texto}). Cambia GEMINI_MODEL en .env.") from e
         raise ErrorLLM(f"Error de Gemini: {nombre}: {texto}") from e

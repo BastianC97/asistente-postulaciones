@@ -71,3 +71,21 @@ def test_espera_y_reintenta_si_hay_limite_por_minuto(perfil, buscador):
     llm._dormir = esperas.append
     assert llm.generar("s", "hola", crear_herramientas(perfil, buscador)).texto == "Listo."
     assert esperas == [57]
+
+
+def test_reintenta_si_el_servidor_esta_saturado(perfil, buscador):
+    class ClienteSaturado:
+        def __init__(self):
+            self.models, self.veces = self, 0
+
+        def generate_content(self, **_):
+            self.veces += 1
+            if self.veces <= 2:
+                raise RuntimeError("503 UNAVAILABLE. This model is currently experiencing high demand.")
+            return _resp([types.Part.from_text(text="Listo.")])
+
+    llm = GeminiLLM("x", "m", "e", cliente=ClienteSaturado())
+    esperas = []
+    llm._dormir = esperas.append
+    assert llm.generar("s", "hola", crear_herramientas(perfil, buscador)).texto == "Listo."
+    assert esperas == [5, 15]
