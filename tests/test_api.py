@@ -11,6 +11,8 @@ def test_endpoints(perfil, buscador):
         {"nombre": ".NET", "alias": [], "importancia": "obligatorio", "habilidad": ".NET"},
         {"nombre": "SQL Server", "alias": [], "importancia": "deseable", "habilidad": "SQL Server"}]}]))
     api.app.dependency_overrides[api.obtener_asistente] = lambda: falso
+    api.app.dependency_overrides[api.obtener_llm_base] = lambda: falso.llm
+    api.limite.reiniciar()
     c = TestClient(api.app)
 
     assert c.get("/").status_code == 200
