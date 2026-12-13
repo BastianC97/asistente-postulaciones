@@ -35,6 +35,8 @@ class ErrorLLM(RuntimeError):
 class LLM(Protocol):
     def generar(self, sistema: str, mensaje: str, herramientas: list[Herramienta]) -> Resultado: ...
 
+    def generar_json(self, sistema: str, mensaje: str, esquema: dict) -> dict: ...
+
 
 class GeminiLLM:
     """Ciclo de tool calling hecho a mano (sin la automatización del SDK),
@@ -126,6 +128,23 @@ class GeminiLLM:
         if "404" in texto and "model" in texto.lower():
             raise ErrorLLM(f"El modelo configurado no está disponible ({texto}). Cambia GEMINI_MODEL en .env.") from e
         raise ErrorLLM(f"Error de Gemini: {nombre}: {texto}") from e
+
+    def generar_json(self, sistema: str, mensaje: str, esquema: dict) -> dict:
+        """Respuesta estructurada: el modelo devuelve JSON que cumple el esquema."""
+        import json
+
+        from google.genai import types
+
+        config = types.GenerateContentConfig(
+            system_instruction=sistema, temperature=0.2,
+            response_mime_type="application/json", response_json_schema=esquema,
+        )
+        resp = self._llamar(lambda: self.cliente.models.generate_content(
+            model=self.modelo, contents=mensaje, config=config))
+        try:
+            return json.loads(resp.text or "{}")
+        except json.JSONDecodeError as e:
+            raise ErrorLLM("La IA devolvió una respuesta que no se pudo leer. Intenta de nuevo.") from e
 
     def embeddings(self, textos: list[str]) -> list[list[float]]:
         resp = self._llamar(lambda: self.cliente.models.embed_content(model=self.modelo_embeddings, contents=textos))

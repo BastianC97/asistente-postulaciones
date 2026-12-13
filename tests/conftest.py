@@ -13,13 +13,18 @@ DATA = Path(__file__).resolve().parent.parent / "data"
 class LLMFalso:
     """Devuelve respuestas prefijadas, en orden. Sirve para probar sin API."""
 
-    def __init__(self, respuestas):
+    def __init__(self, respuestas, json_respuestas=None):
         self.respuestas = list(respuestas)
+        self.json_respuestas = list(json_respuestas or [])
         self.mensajes = []
 
     def generar(self, sistema, mensaje, herramientas):
         self.mensajes.append(mensaje)
         return Resultado(self.respuestas.pop(0))
+
+    def generar_json(self, sistema, mensaje, esquema):
+        self.mensajes.append(mensaje)
+        return self.json_respuestas.pop(0)
 
 
 @pytest.fixture
