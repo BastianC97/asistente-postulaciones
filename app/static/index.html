@@ -9,120 +9,331 @@
           --accent:#2f5bea; --ok:#16794a; --okbg:#e7f6ee; --bad:#b42318; --badbg:#fdecea; --mid:#8a5a00; --midbg:#fff4dc; }
   * { box-sizing:border-box; }
   body { margin:0; font:15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--bg); color:var(--text); }
-  main { max-width:880px; margin:0 auto; padding:32px 20px 60px; }
+  main { max-width:900px; margin:0 auto; padding:28px 16px 60px; }
   h1 { font-size:24px; margin:0 0 4px; }
-  .sub { color:var(--muted); margin:0 0 24px; }
-  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:20px; margin-bottom:18px; }
-  h2 { font-size:16px; margin:0 0 12px; }
+  .sub { color:var(--muted); margin:0 0 20px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:20px; margin-bottom:16px; }
+  .card.bloqueada { opacity:.5; pointer-events:none; }
+  h2 { font-size:16px; margin:0 0 12px; display:flex; gap:8px; align-items:center; }
+  .num { display:inline-grid; place-items:center; width:24px; height:24px; border-radius:50%; background:var(--accent); color:#fff; font-size:13px; }
   label { display:block; font-weight:600; font-size:13px; margin:12px 0 6px; }
-  textarea, input { width:100%; font:inherit; padding:10px 12px; border:1px solid var(--line); border-radius:8px; background:#fff; }
-  textarea { min-height:120px; resize:vertical; }
+  textarea, input, select { width:100%; font:inherit; padding:9px 11px; border:1px solid var(--line); border-radius:8px; background:#fff; color:inherit; }
+  textarea { min-height:110px; resize:vertical; }
   .fila { display:flex; gap:12px; align-items:end; flex-wrap:wrap; }
-  .fila > div { flex:1; min-width:140px; }
-  button { font:inherit; font-weight:600; border:0; border-radius:8px; padding:10px 16px; background:var(--accent); color:#fff; cursor:pointer; }
-  button.sec { background:#eef2ff; color:var(--accent); }
+  .fila > div { flex:1; min-width:150px; }
+  button, .boton { font:inherit; font-weight:600; border:0; border-radius:8px; padding:10px 16px; background:var(--accent); color:#fff; cursor:pointer; display:inline-block; }
+  button.sec, .boton.sec { background:#eef2ff; color:var(--accent); }
+  button.peligro { background:var(--badbg); color:var(--bad); }
   button:disabled { opacity:.6; cursor:wait; }
+  .acciones { display:flex; gap:8px; flex-wrap:wrap; margin-top:14px; align-items:center; }
+  .aviso { font-size:13px; color:var(--muted); background:#f2f4f7; border-radius:8px; padding:10px 12px; margin:10px 0; }
+  .aviso a { color:var(--accent); }
+  .error { font-size:14px; color:var(--bad); background:var(--badbg); border-radius:8px; padding:10px 12px; margin:10px 0; }
+  .ok { color:var(--ok); }
+  .oculto { display:none !important; }
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  th { text-align:left; font-size:12px; color:var(--muted); font-weight:600; padding:4px; }
+  td { padding:4px; vertical-align:top; }
+  td input, td select { padding:7px 8px; font-size:14px; }
   .puntaje { font-size:40px; font-weight:700; }
   .chips { display:flex; flex-wrap:wrap; gap:6px; margin:6px 0 12px; }
   .chip { font-size:13px; padding:3px 10px; border-radius:999px; background:var(--okbg); color:var(--ok); }
   .chip.academico, .chip.basico { background:var(--midbg); color:var(--mid); }
   .chip.brecha { background:var(--badbg); color:var(--bad); }
   .resp { white-space:pre-wrap; background:#fafbfc; border:1px solid var(--line); border-radius:8px; padding:14px; }
-  .estado { font-size:13px; margin:8px 0; }
-  .estado.ok { color:var(--ok); } .estado.bad { color:var(--bad); }
-  details { margin-top:10px; font-size:13px; color:var(--muted); }
+  .empleo { border:1px solid var(--line); border-radius:8px; padding:10px; margin-bottom:8px; }
+  details { font-size:14px; }
   pre { white-space:pre-wrap; font-size:12px; background:#f2f4f7; padding:8px; border-radius:6px; }
-  .oculto { display:none; }
-  .aviso { color:var(--bad); font-size:13px; }
+  footer { color:var(--muted); font-size:13px; text-align:center; }
+  footer a { color:var(--accent); }
+  @media (max-width:600px) {
+    .tabla-hab thead { display:none; }
+    .tabla-hab tr { display:grid; grid-template-columns:1fr 1fr; gap:4px; border-bottom:1px solid var(--line); padding:6px 0; }
+    .tabla-hab td:first-child { grid-column:1 / -1; }
+  }
 </style>
 </head>
 <body>
 <main>
   <h1>Asistente de postulaciones</h1>
-  <p class="sub">Compara una oferta (en español o inglés) con mi CV y redacta respuestas honestas. Nunca afirma experiencia que no tengo.</p>
-  <p id="salud" class="aviso oculto"></p>
+  <p class="sub">Sube tu CV, pega una oferta de cualquier rubro y recibe respuestas para tus postulaciones que no inventan experiencia.</p>
 
-  <section class="card">
-    <h2>1. La oferta</h2>
-    <label for="oferta">Pega aquí la descripción del cargo</label>
-    <textarea id="oferta" placeholder="Buscamos desarrollador con experiencia en Python, SQL y APIs REST..."></textarea>
-    <p><button id="btnAnalizar">Analizar calce</button></p>
+  <!-- 1. CV -->
+  <section class="card" id="paso1">
+    <h2><span class="num">1</span> Tu CV</h2>
+    <div id="guardado" class="aviso oculto">Tienes un perfil guardado en este navegador.
+      <div class="acciones"><button class="sec" id="btnUsarGuardado">Usar mi perfil guardado</button>
+      <button class="peligro" id="btnBorrar">Borrar mis datos</button></div></div>
+    <label for="archivo">Sube tu CV en PDF o Word (máx. 2 MB)</label>
+    <input id="archivo" type="file" accept=".pdf,.docx">
+    <label for="textoCv">…o pega el texto de tu CV</label>
+    <textarea id="textoCv" placeholder="Pega aquí tu CV completo"></textarea>
+    <p class="aviso">🔒 Antes de enviarlo a la IA borramos tu RUT, teléfono, correo y dirección. No guardamos tu CV: tu perfil queda solo en este navegador. <a href="/privacidad">Más detalles</a></p>
+    <div id="error1" class="error oculto"></div>
+    <div class="acciones">
+      <button id="btnLeer">Leer mi CV</button>
+      <label class="boton sec" style="margin:0;font-size:15px">Cargar perfil (.json)
+        <input id="cargarJson" type="file" accept=".json,application/json" class="oculto"></label>
+    </div>
+    <p id="estado1" class="aviso oculto"></p>
+  </section>
+
+  <!-- 2. Perfil -->
+  <section class="card bloqueada" id="paso2">
+    <h2><span class="num">2</span> Revisa tu perfil</h2>
+    <p class="aviso">La IA armó esto desde tu CV. <b>Corrige lo que esté mal</b>: el asistente nunca dirá que tienes algo que no esté aquí.</p>
+    <div class="fila">
+      <div><label for="pNombre">Nombre</label><input id="pNombre"></div>
+      <div><label for="pCargo">Cargo o rubro al que apuntas</label><input id="pCargo"></div>
+    </div>
+    <div class="fila">
+      <div><label for="pAnios">Años de experiencia laboral</label><input id="pAnios" type="number" min="0" max="60" step="0.5"></div>
+      <div><label for="pActual">Trabajo actual (vacío si hoy no trabajas)</label><input id="pActual"></div>
+    </div>
+    <label>Empleos</label>
+    <div id="empleos"></div>
+    <button class="sec" id="btnEmpleo">+ Agregar empleo</button>
+    <label>Habilidades y experiencia</label>
+    <table class="tabla-hab"><thead><tr><th>Habilidad</th><th>Nivel</th><th>Otras formas de decirlo (separadas por coma)</th><th></th></tr></thead>
+      <tbody id="habilidades"></tbody></table>
+    <button class="sec" id="btnHab" style="margin-top:8px">+ Agregar habilidad</button>
+    <label for="pNoTengo">Lo que NO tengo (uno por línea)</label>
+    <textarea id="pNoTengo" style="min-height:70px" placeholder="Ej: Licencia clase A2&#10;Inglés avanzado"></textarea>
+    <div id="error2" class="error oculto"></div>
+    <div class="acciones">
+      <button id="btnConfirmar">Confirmar perfil</button>
+      <button class="sec" id="btnDescargar">Descargar perfil (.json)</button>
+    </div>
+    <p id="estado2" class="ok oculto"></p>
+  </section>
+
+  <!-- 3. Oferta -->
+  <section class="card bloqueada" id="paso3">
+    <h2><span class="num">3</span> La oferta</h2>
+    <label for="oferta">Pega la descripción completa del cargo</label>
+    <textarea id="oferta" placeholder="Buscamos… Requisitos… Deseable…"></textarea>
+    <div id="error3" class="error oculto"></div>
+    <div class="acciones"><button id="btnAnalizar">Analizar calce</button></div>
     <div id="analisis" class="oculto">
       <div class="puntaje"><span id="puntaje"></span><small style="font-size:16px;color:var(--muted)">/100</small></div>
-      <strong>Lo que tengo</strong><div id="coincidencias" class="chips"></div>
-      <strong>Brechas</strong><div id="brechas" class="chips"></div>
+      <strong>Lo que tienes</strong><div id="coincidencias" class="chips"></div>
+      <strong>Lo que te falta</strong><div id="brechas" class="chips"></div>
       <div id="consejo" class="resp oculto"></div>
     </div>
   </section>
 
-  <section class="card">
-    <h2>2. Pregunta del formulario</h2>
+  <!-- 4. Preguntas -->
+  <section class="card bloqueada" id="paso4">
+    <h2><span class="num">4</span> Pregunta del formulario</h2>
     <label for="pregunta">Pregunta</label>
-    <textarea id="pregunta" style="min-height:80px" placeholder="¿Qué experiencia tienes integrando APIs de IA?"></textarea>
+    <textarea id="pregunta" style="min-height:70px" placeholder="¿Por qué te interesa este cargo?"></textarea>
     <div class="fila">
       <div><label for="max">Máximo de caracteres</label><input id="max" type="number" value="500" min="100" max="3000"></div>
       <div><label for="idioma">Idioma de la respuesta</label>
-        <select id="idioma" style="width:100%;font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:#fff">
-          <option value="auto">Automático (el de la pregunta)</option><option value="es">Español</option><option value="en">Inglés</option>
-        </select></div>
-      <div style="flex:0"><button id="btnResponder">Redactar respuesta</button></div>
+        <select id="idioma"><option value="auto">Automático (el de la pregunta)</option><option value="es">Español</option><option value="en">Inglés</option></select></div>
     </div>
+    <div id="error4" class="error oculto"></div>
+    <div class="acciones"><button id="btnResponder">Redactar respuesta</button></div>
     <div id="respuesta" class="oculto">
       <label>Respuesta <span id="largo" style="font-weight:400;color:var(--muted)"></span></label>
       <div id="texto" class="resp"></div>
-      <p class="estado" id="estado"></p>
+      <p id="estado4" style="font-size:13px"></p>
       <button class="sec" id="btnCopiar">Copiar</button>
-      <details><summary>Qué herramientas usó la IA</summary><pre id="pasos"></pre></details>
+      <details style="margin-top:10px;color:var(--muted);font-size:13px"><summary>Qué consultó la IA</summary><pre id="pasos"></pre></details>
     </div>
   </section>
+
+  <details class="card">
+    <summary style="cursor:pointer;font-weight:600">Opciones avanzadas</summary>
+    <p>Si el asistente dice que llegaste al límite de usos, puedes usar tu propia clave gratis de Gemini
+      (<a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">créala aquí</a>). Se guarda solo en este navegador.</p>
+    <div class="fila"><div><input id="claveGemini" type="password" placeholder="Tu clave de Gemini (opcional)" autocomplete="off"></div>
+      <div style="flex:0"><button class="sec" id="btnClave">Guardar</button></div></div>
+  </details>
+
+  <footer>Proyecto de <a href="https://github.com/BastianC97/asistente-postulaciones" target="_blank" rel="noopener">Bastián Cáceres</a> · <a href="/privacidad">Privacidad</a> · Revisa siempre las respuestas antes de usarlas.</footer>
 </main>
+
 <script>
 const $ = id => document.getElementById(id);
-const chip = (t, c = "") => `<span class="chip ${c}">${t}</span>`;
-const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const NIVELES = [["profesional","En un trabajo"],["proyecto","Proyecto o práctica"],["academico","Estudios o cursos"],["basico","Básico"]];
+const NOMBRE_NIVEL = Object.fromEntries(NIVELES);
+const guardar = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+const leer = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
+let estado = { perfil: null, cv_texto: "" };
 
-async function post(url, body, boton) {
+function mostrarError(id, msg) { const e = $(id); e.textContent = msg || ""; e.classList.toggle("oculto", !msg); }
+function habilitar(n, si) { $("paso" + n).classList.toggle("bloqueada", !si); }
+
+async function llamar(url, opciones, boton, idError) {
+  mostrarError(idError, "");
   boton.disabled = true;
+  const textoOriginal = boton.textContent;
+  boton.textContent = "Procesando…";
   try {
-    const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-    const datos = await r.json();
-    if (!r.ok) throw new Error(datos.detail?.[0]?.msg || datos.detail || "Error");
+    const clave = leer("clave_gemini");
+    opciones.headers = Object.assign({}, opciones.headers || {}, clave ? { "X-Gemini-Key": clave } : {});
+    const r = await fetch(url, opciones);
+    let datos = null;
+    try { datos = await r.json(); } catch (e) {}
+    if (!r.ok) {
+      const d = datos && datos.detail;
+      throw new Error(typeof d === "string" ? d
+        : Array.isArray(d) ? "Revisa los datos: " + d.map(x => x.msg).join("; ")
+        : "Error " + r.status + ". Intenta de nuevo.");
+    }
     return datos;
-  } catch (e) { alert(e.message); throw e; }
-  finally { boton.disabled = false; }
+  } catch (e) {
+    mostrarError(idError, e.message === "Failed to fetch"
+      ? "No hay conexión con el servidor. Si es la primera visita en un rato, espera un minuto y reintenta." : e.message);
+    throw e;
+  } finally { boton.disabled = false; boton.textContent = textoOriginal; }
 }
 
-const pasosTexto = pasos => pasos.length
-  ? pasos.map(p => `${p.herramienta}(${JSON.stringify(p.argumentos)})\n→ ${JSON.stringify(p.resultado)}`).join("\n\n")
-  : "No llamó herramientas.";
+// ---------- Paso 2: formulario del perfil ----------
+function filaHabilidad(h = { nombre: "", nivel: "profesional", alias: [], evidencia: "" }) {
+  const tr = document.createElement("tr");
+  const nombre = Object.assign(document.createElement("input"), { value: h.nombre || "", placeholder: "Ej: Atención de pacientes", className: "h-nombre", title: h.evidencia || "" });
+  const nivel = document.createElement("select"); nivel.className = "h-nivel";
+  NIVELES.forEach(([v, t]) => nivel.add(new Option(t, v, false, v === h.nivel)));
+  const alias = Object.assign(document.createElement("input"), { value: (h.alias || []).join(", "), placeholder: "sinónimos, en inglés…", className: "h-alias" });
+  alias.dataset.evidencia = h.evidencia || "";
+  const quitar = Object.assign(document.createElement("button"), { textContent: "Quitar", className: "peligro", type: "button" });
+  quitar.onclick = () => tr.remove();
+  [nombre, nivel, alias, quitar].forEach(el => { const td = document.createElement("td"); td.append(el); tr.append(td); });
+  $("habilidades").append(tr);
+}
 
-fetch("/salud").then(r => r.json()).then(s => {
-  if (!s.llm) { $("salud").textContent = "Sin GEMINI_API_KEY: el análisis funciona, pero no se pueden redactar respuestas."; $("salud").classList.remove("oculto"); }
-});
+function bloqueEmpleo(e = { cargo: "", empresa: "", desde: "", hasta: "", logros: [] }) {
+  const div = document.createElement("div"); div.className = "empleo";
+  const fila = document.createElement("div"); fila.className = "fila";
+  [["e-cargo", e.cargo, "Cargo"], ["e-empresa", e.empresa, "Empresa"], ["e-desde", e.desde, "Desde"], ["e-hasta", e.hasta, "Hasta"]]
+    .forEach(([c, v, p]) => { const d = document.createElement("div"); d.append(Object.assign(document.createElement("input"), { className: c, value: v || "", placeholder: p })); fila.append(d); });
+  const logros = Object.assign(document.createElement("textarea"), { className: "e-logros", value: (e.logros || []).join("\n"), placeholder: "Logros con cifras (uno por línea)" });
+  logros.style.minHeight = "60px"; logros.style.marginTop = "8px";
+  const quitar = Object.assign(document.createElement("button"), { textContent: "Quitar empleo", className: "peligro", type: "button" });
+  quitar.style.marginTop = "8px"; quitar.onclick = () => div.remove();
+  div.append(fila, logros, quitar);
+  $("empleos").append(div);
+}
 
+function pintarPerfil(p) {
+  $("pNombre").value = p.nombre || ""; $("pCargo").value = p.cargo_objetivo || "";
+  $("pAnios").value = p.anios_experiencia ?? 0; $("pActual").value = p.trabajo_actual || "";
+  $("empleos").replaceChildren(); (p.empleos || []).forEach(bloqueEmpleo);
+  $("habilidades").replaceChildren();
+  (p.habilidades || []).filter(h => h.nivel !== "ninguna").forEach(filaHabilidad);
+  const noTengo = (p.no_tengo || []).concat((p.habilidades || []).filter(h => h.nivel === "ninguna").map(h => h.nombre));
+  $("pNoTengo").value = noTengo.join("\n");
+  habilitar(2, true);
+}
+
+function perfilDelFormulario() {
+  const separar = s => s.split(",").map(x => x.trim()).filter(Boolean);
+  const habilidades = [...$("habilidades").querySelectorAll("tr")].map(tr => ({
+    nombre: tr.querySelector(".h-nombre").value.trim(), nivel: tr.querySelector(".h-nivel").value,
+    alias: separar(tr.querySelector(".h-alias").value).slice(0, 8), evidencia: tr.querySelector(".h-alias").dataset.evidencia || "",
+  })).filter(h => h.nombre);
+  const empleos = [...$("empleos").querySelectorAll(".empleo")].map(d => ({
+    cargo: d.querySelector(".e-cargo").value.trim(), empresa: d.querySelector(".e-empresa").value.trim(),
+    desde: d.querySelector(".e-desde").value.trim(), hasta: d.querySelector(".e-hasta").value.trim(),
+    logros: d.querySelector(".e-logros").value.split("\n").map(x => x.trim()).filter(Boolean),
+  })).filter(e => e.cargo || e.empresa);
+  return {
+    nombre: $("pNombre").value.trim(), cargo_objetivo: $("pCargo").value.trim(),
+    anios_experiencia: Math.max(0, parseFloat($("pAnios").value) || 0),
+    trabajo_actual: $("pActual").value.trim() || null, empleos, habilidades,
+    no_tengo: $("pNoTengo").value.split("\n").map(x => x.trim()).filter(Boolean),
+  };
+}
+
+function usarPerfil(perfil, cvTexto) {
+  estado = { perfil, cv_texto: cvTexto || "" };
+  pintarPerfil(perfil);
+  habilitar(3, true); habilitar(4, true);
+}
+
+// ---------- Paso 1 ----------
+$("btnLeer").onclick = async () => {
+  const fd = new FormData();
+  const archivo = $("archivo").files[0];
+  if (archivo) fd.append("archivo", archivo); else fd.append("texto", $("textoCv").value);
+  $("estado1").textContent = "Leyendo tu CV con IA… puede tardar unos segundos."; $("estado1").classList.remove("oculto");
+  try {
+    const d = await llamar("/perfil/desde-cv", { method: "POST", body: fd }, $("btnLeer"), "error1");
+    estado.cv_texto = d.cv_texto;
+    pintarPerfil(d.perfil);
+    $("estado1").textContent = "Listo. Revisa tu perfil en el paso 2." + (d.avisos.length ? " " + d.avisos.join(" ") : "");
+    $("paso2").scrollIntoView({ behavior: "smooth" });
+  } catch (e) { $("estado1").classList.add("oculto"); }
+};
+
+$("cargarJson").onchange = async ev => {
+  const f = ev.target.files[0]; if (!f) return;
+  try {
+    const d = JSON.parse(await f.text());
+    const perfil = d.perfil || d;
+    if (!Array.isArray(perfil.habilidades)) throw new Error();
+    usarPerfil(perfil, d.cv_texto || "");
+    mostrarError("error1", "");
+  } catch (e) { mostrarError("error1", "Ese archivo no es un perfil válido."); }
+};
+
+$("btnBorrar").onclick = () => { guardar("perfil", null); guardar("cv_texto", null); location.reload(); };
+$("btnUsarGuardado").onclick = () => { usarPerfil(leer("perfil"), leer("cv_texto")); $("paso3").scrollIntoView({ behavior: "smooth" }); };
+
+// ---------- Paso 2 ----------
+$("btnHab").onclick = () => filaHabilidad();
+$("btnEmpleo").onclick = () => bloqueEmpleo();
+$("btnConfirmar").onclick = () => {
+  const p = perfilDelFormulario();
+  if (!p.habilidades.length) { mostrarError("error2", "Agrega al menos una habilidad o experiencia."); return; }
+  mostrarError("error2", "");
+  estado.perfil = p;
+  guardar("perfil", p); guardar("cv_texto", estado.cv_texto);
+  $("estado2").textContent = "✓ Perfil confirmado y guardado en este navegador."; $("estado2").classList.remove("oculto");
+  habilitar(3, true); habilitar(4, true);
+  $("paso3").scrollIntoView({ behavior: "smooth" });
+};
+$("btnDescargar").onclick = () => {
+  const blob = new Blob([JSON.stringify({ perfil: perfilDelFormulario(), cv_texto: estado.cv_texto }, null, 2)], { type: "application/json" });
+  const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: "mi-perfil.json" });
+  a.click(); URL.revokeObjectURL(a.href);
+};
+
+// ---------- Paso 3 ----------
+const chip = (t, c = "") => { const s = document.createElement("span"); s.className = "chip " + c; s.textContent = t; return s; };
 $("btnAnalizar").onclick = async () => {
-  const d = await post("/analizar", { oferta: $("oferta").value }, $("btnAnalizar"));
+  const d = await llamar("/analizar", { method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ oferta: $("oferta").value, perfil: estado.perfil, cv_texto: estado.cv_texto }) }, $("btnAnalizar"), "error3");
   $("puntaje").textContent = d.puntaje;
-  $("coincidencias").innerHTML = d.coincidencias.map(c => chip(`${esc(c.habilidad)} · ${c.nivel}`, c.nivel)).join("") || "—";
-  $("brechas").innerHTML = d.brechas.map(b => chip(esc(b), "brecha")).join("") || "Ninguna detectada";
-  $("consejo").textContent = d.consejo || "";
-  $("consejo").classList.toggle("oculto", !d.consejo);
+  $("coincidencias").replaceChildren(...(d.coincidencias.length ? d.coincidencias.map(c => chip(c.habilidad + " · " + (NOMBRE_NIVEL[c.nivel] || c.nivel), c.nivel)) : [document.createTextNode("—")]));
+  $("brechas").replaceChildren(...(d.brechas.length ? d.brechas.map(b => chip(b, "brecha")) : [document.createTextNode("Ninguna detectada")]));
+  $("consejo").textContent = d.consejo || ""; $("consejo").classList.toggle("oculto", !d.consejo);
   $("analisis").classList.remove("oculto");
 };
 
+// ---------- Paso 4 ----------
 $("btnResponder").onclick = async () => {
-  const d = await post("/responder", { pregunta: $("pregunta").value, oferta: $("oferta").value, max_caracteres: +$("max").value, idioma: $("idioma").value }, $("btnResponder"));
+  const d = await llamar("/responder", { method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ pregunta: $("pregunta").value, oferta: $("oferta").value, max_caracteres: +$("max").value,
+      idioma: $("idioma").value, perfil: estado.perfil, cv_texto: estado.cv_texto }) }, $("btnResponder"), "error4");
   $("texto").textContent = d.respuesta;
   $("largo").textContent = `(${d.caracteres} caracteres · ${d.idioma === "en" ? "inglés" : "español"})`;
-  $("estado").className = "estado " + (d.aprobada ? "ok" : "bad");
-  $("estado").textContent = d.aprobada
-    ? `Pasó las reglas de honestidad (intento ${d.intentos}).`
+  $("estado4").className = d.aprobada ? "ok" : "error";
+  $("estado4").textContent = d.aprobada ? `✓ Pasó las reglas de honestidad (intento ${d.intentos}).`
     : "Ojo, revísala antes de usarla: " + d.problemas.join(" ");
-  $("pasos").textContent = pasosTexto(d.pasos);
+  $("pasos").textContent = d.pasos.length ? d.pasos.map(p => `${p.herramienta}(${JSON.stringify(p.argumentos)})\n→ ${JSON.stringify(p.resultado)}`).join("\n\n") : "No consultó herramientas.";
   $("respuesta").classList.remove("oculto");
 };
-
 $("btnCopiar").onclick = () => navigator.clipboard.writeText($("texto").textContent);
+
+// ---------- Opciones avanzadas ----------
+$("claveGemini").value = leer("clave_gemini") || "";
+$("btnClave").onclick = () => { guardar("clave_gemini", $("claveGemini").value.trim() || null); $("btnClave").textContent = "Guardada ✓"; };
+
+// ---------- Al cargar ----------
+if (leer("perfil")) $("guardado").classList.remove("oculto");
 </script>
 </body>
 </html>

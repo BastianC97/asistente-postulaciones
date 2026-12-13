@@ -38,6 +38,10 @@ def obtener_asistente() -> Asistente:
 @lru_cache
 def obtener_llm_base() -> LLM | None:
     """LLM con la clave del servidor (variable secreta GEMINI_API_KEY). Nunca llega al navegador."""
+    import os
+    if os.getenv("APP_LLM_FALSO") == "1":  # demo y pruebas de la página, sin gastar cuota
+        from .demo import LLMDemo
+        return LLMDemo()
     c = Config.cargar()
     return GeminiLLM(c.api_key, c.modelo, c.modelo_embeddings) if c.api_key else None
 
