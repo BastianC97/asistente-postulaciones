@@ -31,7 +31,7 @@ ANIOS = re.compile(
     r"(\s*(?:y\s*medio|and\s*a\s*half))?"
 )
 PALABRA_EXPERIENCIA = re.compile(r"experiencia|experience")
-TRABAJO_ACTUAL = ("trabajo actual", "empleo actual", "actualmente trabajo en", "actualmente en oriont",
+TRABAJO_ACTUAL = ("trabajo actual", "empleo actual", "actualmente trabajo en",
                   "current job", "current role", "current position", "currently work", "currently working at")
 
 
@@ -44,10 +44,12 @@ def _frases(texto: str) -> list[str]:
     return [f for f in re.split(r"(?<=[.!?;])\s+|\n+", texto) if f.strip()]
 
 
-def revisar(respuesta: str, perfil: Perfil, max_caracteres: int | None = None,
-            max_anios: float = 1.5) -> list[str]:
-    """Devuelve la lista de problemas encontrados. Vacía = respuesta OK."""
+def revisar(respuesta: str, perfil: Perfil, max_caracteres: int | None = None) -> list[str]:
+    """Devuelve la lista de problemas encontrados. Vacía = respuesta OK.
+
+    Todo sale del perfil: años de experiencia, si tiene trabajo actual y lo que no tiene."""
     problemas: list[str] = []
+    max_anios = perfil.anios_experiencia
 
     if max_caracteres and len(respuesta) > max_caracteres:
         problemas.append(f"Tiene {len(respuesta)} caracteres y el máximo es {max_caracteres}.")
@@ -64,7 +66,7 @@ def revisar(respuesta: str, perfil: Perfil, max_caracteres: int | None = None,
                 problemas.append(f"Dice «{m.group(0)}» de experiencia; lo real es {max_anios:g} años.")
 
     t = normalizar(respuesta)
-    if any(x in t for x in TRABAJO_ACTUAL):
-        problemas.append("Habla de un trabajo actual, pero hoy no está trabajando (Oriont terminó en mar 2026).")
+    if perfil.trabajo_actual is None and any(x in t for x in TRABAJO_ACTUAL):
+        problemas.append("Habla de un trabajo actual, pero hoy la persona no está trabajando.")
 
     return problemas

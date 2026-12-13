@@ -10,6 +10,11 @@
 #
 # Cada habilidad puede tener "alias": otras formas en que aparece en una oferta.
 
+nombre: "Bastián"
+cargo_objetivo: "Desarrollador Python | Automatización e IA aplicada"
+anios_experiencia: 1.5
+trabajo_actual: null   # Oriont terminó en mar 2026
+
 habilidades:
   # --- Desarrollo ---
   - {nombre: "C#", nivel: profesional, alias: ["csharp", "c sharp"]}

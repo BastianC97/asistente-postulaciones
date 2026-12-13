@@ -78,14 +78,13 @@ class Respuesta:
 
 
 class Asistente:
-    def __init__(self, perfil: Perfil, buscador: Buscador, llm: LLM | None, max_anios: float = 1.5, max_intentos: int = 3):
+    def __init__(self, perfil: Perfil, buscador: Buscador, llm: LLM | None, max_intentos: int = 3):
         self.perfil = perfil
         self.buscador = buscador
         self.llm = llm
-        self.max_anios = max_anios
         self.max_intentos = max_intentos
         self.herramientas: list[Herramienta] = crear_herramientas(perfil, buscador)
-        self.sistema = SISTEMA.format(perfil=perfil.resumen(), max_anios=f"{max_anios:g}".replace(".", ","))
+        self.sistema = SISTEMA.format(perfil=perfil.resumen(), max_anios=f"{perfil.anios_experiencia:g}".replace(".", ","))
 
     # ---------- 1. Analizar una oferta ----------
     def analizar_oferta(self, oferta: str, con_consejo: bool = True) -> Analisis:
@@ -135,7 +134,7 @@ class Asistente:
         for intento in range(1, self.max_intentos + 1):
             r = self.llm.generar(self.sistema, mensaje, self.herramientas)
             texto, pasos = r.texto, pasos + r.pasos
-            problemas = guardrails.revisar(texto, self.perfil, max_caracteres, self.max_anios)
+            problemas = guardrails.revisar(texto, self.perfil, max_caracteres)
             if not problemas:
                 return Respuesta(texto, len(texto), True, [], intento, pasos, idioma)
             # Le devolvemos al modelo su propio borrador con los errores para que lo corrija.
@@ -158,4 +157,4 @@ def crear_asistente(config=None, llm: LLM | None = None) -> Asistente:
         llm = GeminiLLM(config.api_key, config.modelo, config.modelo_embeddings)
     embedder = getattr(llm, "embeddings", None)
     buscador = crear_buscador(config.ruta_cv, embedder)
-    return Asistente(perfil, buscador, llm, config.max_anios)
+    return Asistente(perfil, buscador, llm)

@@ -1,0 +1,16 @@
+{
+  "nombre": "Camila",
+  "cargo_objetivo": "Técnica en Enfermería",
+  "anios_experiencia": 3,
+  "trabajo_actual": "Clínica X",
+  "empleos": [
+    {"cargo": "Técnica en Enfermería", "empresa": "Clínica X", "desde": "2023", "hasta": "actual",
+     "logros": ["Atención de 20 pacientes por turno en servicio de medicina"]}
+  ],
+  "habilidades": [
+    {"nombre": "Atención de pacientes", "nivel": "profesional", "alias": ["pacientes", "patient care"], "evidencia": "Clínica X, 3 años"},
+    {"nombre": "Toma de muestras", "nivel": "profesional", "alias": [], "evidencia": ""},
+    {"nombre": "Manejo de ventilación mecánica", "nivel": "academico", "alias": ["ventilación mecánica", "ventilador"], "evidencia": "Curso"}
+  ],
+  "no_tengo": ["UCI adulto"]
+}
