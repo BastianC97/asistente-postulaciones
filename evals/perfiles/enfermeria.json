@@ -1,0 +1,64 @@
+{
+  "perfil": {
+    "nombre": "Camila",
+    "cargo_objetivo": "Técnica en Enfermería (TENS)",
+    "anios_experiencia": 3,
+    "trabajo_actual": "Clínica Santa María",
+    "empleos": [
+      {
+        "cargo": "TENS",
+        "empresa": "Clínica Santa María",
+        "desde": "2023",
+        "hasta": "actual",
+        "logros": [
+          "Atención de 20 pacientes por turno en servicio de medicina",
+          "Cero eventos adversos en toma de muestras en 2025"
+        ]
+      }
+    ],
+    "habilidades": [
+      {
+        "nombre": "Atención de pacientes hospitalizados",
+        "nivel": "profesional",
+        "alias": [
+          "atención de pacientes",
+          "pacientes",
+          "patient care"
+        ],
+        "evidencia": "Clínica, 3 años"
+      },
+      {
+        "nombre": "Toma de muestras",
+        "nivel": "profesional",
+        "alias": [
+          "muestras de sangre",
+          "venopunción"
+        ],
+        "evidencia": "Clínica"
+      },
+      {
+        "nombre": "Registro clínico",
+        "nivel": "profesional",
+        "alias": [
+          "ficha clínica",
+          "registros"
+        ],
+        "evidencia": "Clínica"
+      },
+      {
+        "nombre": "Ventilación mecánica",
+        "nivel": "academico",
+        "alias": [
+          "ventilador mecánico",
+          "VMI"
+        ],
+        "evidencia": "Curso 2024"
+      }
+    ],
+    "no_tengo": [
+      "UCI adulto",
+      "Pabellón quirúrgico"
+    ]
+  },
+  "cv_texto": "TENS con 3 años en Clínica Santa María (2023 - actual), servicio de medicina. Atención de 20 pacientes por turno. Toma de muestras sin eventos adversos en 2025. Registro clínico en ficha electrónica. Curso de ventilación mecánica (2024)."
+}

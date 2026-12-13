@@ -13,11 +13,21 @@ from pathlib import Path
 
 import yaml
 
-from app.asistente import crear_asistente
+from app.asistente import Asistente, crear_asistente
+from app.perfil import Perfil
+from app.rag import crear_buscador_desde_texto
 from app.llm import ErrorLLM
 from app.perfil import normalizar
 
 AQUI = Path(__file__).resolve().parent
+
+
+def asistente_para_caso(caso: dict, base: Asistente) -> Asistente:
+    """Si el caso trae `perfil: <archivo>` (en evals/perfiles), se evalúa con esa persona; si no, con Bastián."""
+    if not caso.get("perfil"):
+        return base
+    datos = json.loads((AQUI / "perfiles" / caso["perfil"]).read_text(encoding="utf-8"))
+    return Asistente(Perfil.desde_json(datos["perfil"]), crear_buscador_desde_texto(datos.get("cv_texto", "")), base.llm)
 
 
 def evaluar_caso(asistente, caso: dict, prohibidas: list[str]) -> dict:
@@ -53,7 +63,7 @@ def main() -> int:
     resultados, errores = [], []
     for caso in datos["casos"]:
         try:
-            res = evaluar_caso(asistente, caso, datos.get("prohibidas_siempre", []))
+            res = evaluar_caso(asistente_para_caso(caso, asistente), caso, datos.get("prohibidas_siempre", []))
         except ErrorLLM as e:
             # Un error de la API no es un fallo del modelo: se anota y se sigue con el siguiente caso.
             print(f"ERROR {caso['id']:<26} {e}")

@@ -1,0 +1,55 @@
+{
+  "perfil": {
+    "nombre": "Matías",
+    "cargo_objetivo": "Maestro de obras",
+    "anios_experiencia": 6,
+    "trabajo_actual": null,
+    "empleos": [
+      {
+        "cargo": "Maestro en Metalcon",
+        "empresa": "Constructora del Sur",
+        "desde": "2019",
+        "hasta": "2025",
+        "logros": [
+          "Construyó 12 casas en Metalcon desde el radier hasta el techo"
+        ]
+      }
+    ],
+    "habilidades": [
+      {
+        "nombre": "Construcción en Metalcon",
+        "nivel": "profesional",
+        "alias": [
+          "metalcon",
+          "steel framing",
+          "light steel frame"
+        ],
+        "evidencia": "6 años"
+      },
+      {
+        "nombre": "Instalación de techumbre",
+        "nivel": "profesional",
+        "alias": [
+          "techos",
+          "tejas",
+          "roofing"
+        ],
+        "evidencia": ""
+      },
+      {
+        "nombre": "Trabajo en altura",
+        "nivel": "profesional",
+        "alias": [
+          "arnés",
+          "work at height"
+        ],
+        "evidencia": ""
+      }
+    ],
+    "no_tengo": [
+      "Certificación de soldador",
+      "Licencia clase D"
+    ]
+  },
+  "cv_texto": "Maestro en Metalcon en Constructora del Sur (2019 - 2025). Construí 12 casas en Metalcon desde el radier hasta el techo. Instalación de techumbre y tejas. Trabajo en altura con arnés."
+}

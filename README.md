@@ -1,5 +1,7 @@
 # Asistente de postulaciones
 
+**Cualquier persona puede usarlo:** sube su CV (PDF, Word o texto), revisa el perfil que arma la IA y pega ofertas de **cualquier rubro** (salud, ventas, construcción, informática…). Está publicado gratis en Render para amigos y conocidos.
+
 Pegas una oferta de trabajo, en español o inglés, y el asistente:
 
 1. **Calcula qué tanto calza con mi CV** y muestra qué tengo, en qué nivel y qué me falta.
@@ -60,8 +62,8 @@ Abre http://localhost:8000.
 ## Tests y evals
 
 ```bash
-pytest -q                 # 26 tests, sin internet ni API key
-python -m evals.run_evals # corre 11 casos (8 en español, 3 en inglés) contra Gemini y guarda el detalle en evals/resultados/
+pytest -q                 # 59 tests, sin internet ni API key
+python -m evals.run_evals # corre 14 casos: 11 con mi perfil (8 en español, 3 en inglés) y 3 de otros rubros contra Gemini y guarda el detalle en evals/resultados/
 ```
 
 **Último resultado (13 dic 2026, `gemini-3.5-flash-lite`):** 11/11 casos aprobados (8 en español y 3 en inglés), 10/11 al primer intento (el otro lo corrigieron los guardrails).
@@ -70,6 +72,24 @@ La primera corrida encontró un error real: el modelo hablaba de mi último trab
 
 Los **tests** verifican que el código haga lo correcto: detección de habilidades, guardrails, el ciclo de tool calling con objetos reales del SDK y los endpoints. Las **evals** miden la calidad del modelo: si mencionó lo esperado, si pasó las reglas de honestidad, si evitó frases de relleno y cuántas veces lo logró al primer intento.
 
+## Privacidad
+
+- Antes de enviar cualquier texto a Gemini se borran RUT, teléfono, correo y dirección (`app/privacidad.py`), y del nombre solo va el de pila.
+- El servidor no guarda CVs ni perfiles: el perfil confirmado vive en el navegador de cada persona (`localStorage`) y se puede descargar como `.json`.
+- El servidor no registra las peticiones (`--no-access-log`).
+- El plan gratis de Gemini permite que Google use el contenido para mejorar sus productos; la página lo explica en `/privacidad`.
+
+## Publicar en Render (gratis)
+
+1. Crea una cuenta en [render.com](https://dashboard.render.com/register) con tu GitHub.
+2. **New → Web Service**, elige este repositorio, *Language: Docker*, *Instance type: Free*.
+3. En *Environment Variables* agrega `GEMINI_API_KEY` (tu clave de [AI Studio](https://aistudio.google.com/apikey)) y `GEMINI_MODEL=gemini-3.5-flash-lite`. *Health Check Path*: `/salud`.
+4. **Deploy**. Cada `git push` a `main` vuelve a publicar solo.
+
+Límites del plan gratis: el servicio se apaga tras 15 minutos sin visitas y la siguiente tarda ~1 minuto en responder; cada IP tiene 40 usos de IA por hora (cada persona puede usar su propia clave en *Opciones avanzadas*).
+
+Para probar la página sin gastar cuota: `APP_LLM_FALSO=1 uvicorn app.api:app` usa respuestas de demostración.
+
 ## Usarlo con tu perfil
 
 Reemplaza `data/cv.md` y `data/perfil.yaml`. Lo más importante es la sección `ninguna` del perfil: todo lo que pongas ahí el asistente nunca lo va a afirmar.
@@ -77,7 +97,8 @@ Reemplaza `data/cv.md` y `data/perfil.yaml`. Lo más importante es la sección `
 ## Límites conocidos
 
 - Los guardrails son reglas simples: buscan una negación en la misma frase. Una frase rebuscada podría pasarlos, por eso la interfaz muestra qué herramientas usó el modelo.
-- Solo detecta tecnologías que estén en `perfil.yaml`. Si una oferta pide algo que no está en la lista, no cuenta como brecha.
+- En el modo multiusuario la IA extrae los requisitos de la oferta y genera sinónimos para detectarlos. En rubros donde los requisitos son frases largas, puede escaparse alguno: por eso los que no tienen sinónimos se le dicen al modelo como "NO tiene: …" y las evals incluyen enfermería, ventas y construcción.
+- Render gratis: ~1 minuto de espera si el servicio estaba apagado.
 
 ## Próximos pasos
 

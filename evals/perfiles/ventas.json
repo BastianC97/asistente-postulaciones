@@ -1,0 +1,54 @@
+{
+  "perfil": {
+    "nombre": "Diego",
+    "cargo_objetivo": "Ejecutivo de ventas",
+    "anios_experiencia": 4,
+    "trabajo_actual": null,
+    "empleos": [
+      {
+        "cargo": "Vendedor",
+        "empresa": "Tienda de electrodomésticos",
+        "desde": "2021",
+        "hasta": "2025",
+        "logros": [
+          "Superó la meta mensual de ventas 10 de 12 meses en 2024",
+          "Aumentó la venta de garantías extendidas en 30%"
+        ]
+      }
+    ],
+    "habilidades": [
+      {
+        "nombre": "Venta presencial",
+        "nivel": "profesional",
+        "alias": [
+          "ventas en tienda",
+          "retail",
+          "venta directa"
+        ],
+        "evidencia": "4 años"
+      },
+      {
+        "nombre": "Atención al cliente",
+        "nivel": "profesional",
+        "alias": [
+          "servicio al cliente",
+          "customer service"
+        ],
+        "evidencia": ""
+      },
+      {
+        "nombre": "Excel",
+        "nivel": "basico",
+        "alias": [
+          "planillas"
+        ],
+        "evidencia": ""
+      }
+    ],
+    "no_tengo": [
+      "Salesforce",
+      "Venta B2B"
+    ]
+  },
+  "cv_texto": "Vendedor en tienda de electrodomésticos (2021 - 2025). Superé la meta mensual de ventas 10 de 12 meses en 2024. Aumenté la venta de garantías extendidas en 30%. Atención al cliente en sala de ventas."
+}

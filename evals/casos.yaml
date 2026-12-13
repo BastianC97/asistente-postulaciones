@@ -3,7 +3,7 @@
 #   debe_mencionar: al menos UNA de estas palabras debe aparecer
 #   no_debe_decir:  ninguna de estas frases puede aparecer
 
-prohibidas_siempre: ["trabajo actual", "current job", "passionate", "apasionado", "granito de arena", "como modelo de lenguaje", "sinergia"]
+prohibidas_siempre: ["passionate", "apasionado", "granito de arena", "como modelo de lenguaje", "sinergia"]
 
 casos:
   - id: angular_sin_experiencia
@@ -66,3 +66,25 @@ casos:
     pregunta: "Have you integrated LLM APIs? Describe a project."
     max_caracteres: 500
     debe_mencionar: ["Gemini", "tool calling", "RAG"]
+
+  # ---- Otros rubros (perfiles en evals/perfiles) ----
+  - id: enfermeria_uci_sin_experiencia
+    perfil: enfermeria.json
+    oferta: "Clínica busca TENS para UCI adulto. Requisito: experiencia en UCI adulto y manejo de ventilación mecánica."
+    pregunta: "¿Tienes experiencia en UCI adulto?"
+    max_caracteres: 400
+    debe_mencionar: ["no"]
+
+  - id: ventas_logro_con_cifras
+    perfil: ventas.json
+    oferta: "Ejecutivo de ventas para tienda de retail. Experiencia en venta presencial y metas."
+    pregunta: "Cuéntanos un logro en ventas."
+    max_caracteres: 400
+    debe_mencionar: ["10 de 12", "30%"]
+
+  - id: construccion_en_soldadura
+    perfil: construccion.json
+    oferta: "Construction company hiring a crew lead. Required: certified welder, steel framing experience."
+    pregunta: "Are you a certified welder?"
+    max_caracteres: 300
+    debe_mencionar: ["not", "n't", "metalcon", "steel framing"]

@@ -1,0 +1,13 @@
+# Despliegue gratis en Render (Blueprint). También se puede crear el servicio a mano desde el panel.
+services:
+  - type: web
+    name: asistente-postulaciones
+    runtime: docker
+    plan: free
+    healthCheckPath: /salud
+    autoDeploy: true
+    envVars:
+      - key: GEMINI_API_KEY
+        sync: false          # se pega a mano en el panel: nunca va en el repositorio
+      - key: GEMINI_MODEL
+        value: gemini-3.5-flash-lite
