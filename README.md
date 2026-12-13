@@ -64,7 +64,7 @@ pytest -q                 # 26 tests, sin internet ni API key
 python -m evals.run_evals # corre 11 casos (8 en español, 3 en inglés) contra Gemini y guarda el detalle en evals/resultados/
 ```
 
-**Último resultado (dic 2026, `gemini-3.5-flash-lite`, antes de agregar los casos en inglés):** 8/8 casos aprobados, 7/8 al primer intento (el otro lo corrigieron los guardrails).
+**Último resultado (13 dic 2026, `gemini-3.5-flash-lite`):** 11/11 casos aprobados (8 en español y 3 en inglés), 10/11 al primer intento (el otro lo corrigieron los guardrails).
 
 La primera corrida encontró un error real: el modelo hablaba de mi último trabajo como "mi trabajo actual" y elegía un logro sin cifras. Lo corregí con una regla en el prompt, un guardrail nuevo y un chequeo en las evals. Para eso están las evals.
 
