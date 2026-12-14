@@ -5,29 +5,34 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Asistente de postulaciones</title>
 <style>
-  :root { --bg:#f6f7f9; --card:#fff; --text:#1d2330; --muted:#667085; --line:#e4e7ec;
-          --accent:#2f5bea; --ok:#16794a; --okbg:#e7f6ee; --bad:#b42318; --badbg:#fdecea; --mid:#8a5a00; --midbg:#fff4dc; }
+  :root { color-scheme:dark; --bg:#0a0a0c; --card:#131316; --campo:#0e0e11; --text:#f4f4f6; --muted:#9b9ba6; --line:#2b2b33;
+          --accent:#7b5cff; --accentbg:#221a3d; --accenttxt:#c4b5ff; --aviso:#1c1433;
+          --ok:#3ddc84; --okbg:#0f2a1c; --bad:#ff7a7a; --badbg:#3a1518; --mid:#f5c451; --midbg:#33270b; }
   * { box-sizing:border-box; }
   body { margin:0; font:15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--bg); color:var(--text); }
   main { max-width:900px; margin:0 auto; padding:28px 16px 60px; }
   h1 { font-size:24px; margin:0 0 4px; }
   .sub { color:var(--muted); margin:0 0 20px; }
   .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:20px; margin-bottom:16px; }
-  .card.bloqueada { opacity:.5; pointer-events:none; }
+  .card.bloqueada { opacity:.45; pointer-events:none; }
+  input[type=file]::file-selector-button { font:inherit; border:0; border-radius:6px; padding:6px 12px; margin-right:10px; background:var(--accentbg); color:var(--accenttxt); cursor:pointer; }
   h2 { font-size:16px; margin:0 0 12px; display:flex; gap:8px; align-items:center; }
   .num { display:inline-grid; place-items:center; width:24px; height:24px; border-radius:50%; background:var(--accent); color:#fff; font-size:13px; }
   label { display:block; font-weight:600; font-size:13px; margin:12px 0 6px; }
-  textarea, input, select { width:100%; font:inherit; padding:9px 11px; border:1px solid var(--line); border-radius:8px; background:#fff; color:inherit; }
+  textarea, input, select { width:100%; font:inherit; padding:9px 11px; border:1px solid var(--line); border-radius:8px; background:var(--campo); color:inherit; }
+  textarea:focus, input:focus, select:focus { outline:none; border-color:var(--accent); box-shadow:0 0 0 3px var(--accentbg); }
+  ::placeholder { color:#6b6b76; }
   textarea { min-height:110px; resize:vertical; }
   .fila { display:flex; gap:12px; align-items:end; flex-wrap:wrap; }
   .fila > div { flex:1; min-width:150px; }
   button, .boton { font:inherit; font-weight:600; border:0; border-radius:8px; padding:10px 16px; background:var(--accent); color:#fff; cursor:pointer; display:inline-block; }
-  button.sec, .boton.sec { background:#eef2ff; color:var(--accent); }
+  button.sec, .boton.sec { background:var(--accentbg); color:var(--accenttxt); }
+  button:hover, .boton:hover { filter:brightness(1.12); }
   button.peligro { background:var(--badbg); color:var(--bad); }
   button:disabled { opacity:.6; cursor:wait; }
   .acciones { display:flex; gap:8px; flex-wrap:wrap; margin-top:14px; align-items:center; }
-  .aviso { font-size:13px; color:var(--muted); background:#f2f4f7; border-radius:8px; padding:10px 12px; margin:10px 0; }
-  .aviso a { color:var(--accent); }
+  .aviso { font-size:13px; color:#d6ccff; background:var(--aviso); border-radius:8px; padding:10px 12px; margin:10px 0; }
+  .aviso a { color:var(--accenttxt); }
   .error { font-size:14px; color:var(--bad); background:var(--badbg); border-radius:8px; padding:10px 12px; margin:10px 0; }
   .ok { color:var(--ok); }
   .oculto { display:none !important; }
@@ -40,12 +45,12 @@
   .chip { font-size:13px; padding:3px 10px; border-radius:999px; background:var(--okbg); color:var(--ok); }
   .chip.academico, .chip.basico { background:var(--midbg); color:var(--mid); }
   .chip.brecha { background:var(--badbg); color:var(--bad); }
-  .resp { white-space:pre-wrap; background:#fafbfc; border:1px solid var(--line); border-radius:8px; padding:14px; }
+  .resp { white-space:pre-wrap; background:var(--campo); border:1px solid var(--line); border-radius:8px; padding:14px; }
   .empleo { border:1px solid var(--line); border-radius:8px; padding:10px; margin-bottom:8px; }
   details { font-size:14px; }
-  pre { white-space:pre-wrap; font-size:12px; background:#f2f4f7; padding:8px; border-radius:6px; }
+  pre { white-space:pre-wrap; font-size:12px; background:var(--campo); padding:8px; border-radius:6px; }
   footer { color:var(--muted); font-size:13px; text-align:center; }
-  footer a { color:var(--accent); }
+  footer a { color:var(--accenttxt); }
   @media (max-width:600px) {
     .tabla-hab thead { display:none; }
     .tabla-hab tr { display:grid; grid-template-columns:1fr 1fr; gap:4px; border-bottom:1px solid var(--line); padding:6px 0; }
@@ -72,7 +77,7 @@
     <div id="error1" class="error oculto"></div>
     <div class="acciones">
       <button id="btnLeer">Leer mi CV</button>
-      <label class="boton sec" style="margin:0;font-size:15px">Cargar perfil (.json)
+      <label class="boton sec" style="margin:0;font-size:15px;color:var(--accenttxt)">Cargar perfil (.json)
         <input id="cargarJson" type="file" accept=".json,application/json" class="oculto"></label>
     </div>
     <p id="estado1" class="aviso oculto"></p>
@@ -146,7 +151,7 @@
   <details class="card">
     <summary style="cursor:pointer;font-weight:600">Opciones avanzadas</summary>
     <p>Si el asistente dice que llegaste al límite de usos, puedes usar tu propia clave gratis de Gemini
-      (<a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">créala aquí</a>). Se guarda solo en este navegador.</p>
+      (<a style="color:var(--accenttxt)" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">créala aquí</a>). Se guarda solo en este navegador.</p>
     <div class="fila"><div><input id="claveGemini" type="password" placeholder="Tu clave de Gemini (opcional)" autocomplete="off"></div>
       <div style="flex:0"><button class="sec" id="btnClave">Guardar</button></div></div>
   </details>
